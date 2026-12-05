@@ -17,6 +17,7 @@ type DecisionStatus = Exclude<EmailType, "CONFIRMATION"> | "PENDING";
 // fields exist at runtime, but the table is generic over every row type.
 export interface ApplicantRow {
   _id: string;
+  userId?: string;
   firstname?: string;
   lastname?: string;
   email?: string;

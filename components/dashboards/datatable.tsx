@@ -74,6 +74,7 @@ import { MAX_VETTING_BATCH_SIZE } from "@/lib/vetting/rules";
 import { cn } from "cn";
 import { TableToolbar } from "./toolbar";
 import { StatusActions, type ApplicantRow } from "./status-actions";
+import { CheckinActions } from "./checkin-actions";
 
 const emailRolesByDashboard: Partial<Record<string, EmailRole>> = {
   participants: "participant",
@@ -225,6 +226,21 @@ export const DataTable = <T extends ApplicantRow>({
   });
 
   const selectedIds = table.getSelectedRowModel().rows.map((row) => row.original._id);
+  const selectedCheckinUsers =
+    emailRole && !readOnly
+      ? table.getSelectedRowModel().rows.flatMap(({ original }) =>
+          typeof original.userId === "string" && original.userId
+            ? [
+                {
+                  userId: original.userId,
+                  firstname: original.firstname ?? "",
+                  lastname: original.lastname ?? "",
+                  email: original.email ?? "",
+                },
+              ]
+            : [],
+        )
+      : [];
 
   const handleRunVetting = async () => {
     if (!runVettingMany || selectedIds.length === 0) return;
@@ -292,6 +308,13 @@ export const DataTable = <T extends ApplicantRow>({
       <div className="flex items-start gap-2">
         {emailRole && (
           <StatusActions table={table} role={emailRole} onSuccess={() => setRowSelection({})} />
+        )}
+        {emailRole && !readOnly && (
+          <CheckinActions
+            users={selectedCheckinUsers}
+            role={emailRole}
+            onSuccess={() => setRowSelection({})}
+          />
         )}
         <TableToolbar table={table} slug={slug} />
         <div className="ml-auto flex items-center gap-2">

@@ -85,6 +85,72 @@ export const checkin = mutation({
   },
 });
 
+export const checkinMany = mutation({
+  args: {
+    attendees: v.array(
+      v.object({
+        userid: v.string(),
+        firstname: v.string(),
+        lastname: v.string(),
+        email: v.string(),
+      }),
+    ),
+    eventid: v.string(),
+    role: v.union(
+      v.literal("participant"),
+      v.literal("judge"),
+      v.literal("speaker"),
+      v.literal("superadmin"),
+      v.literal("volunteer"),
+    ),
+    tenant: v.string(),
+  },
+  handler: async (ctx, { attendees, eventid, role, tenant }) => {
+    await requireCheckinAdmin(ctx, tenant);
+    if (!eventid.trim()) throw convexError("BAD_REQUEST", "Select an event before checking in");
+
+    const results = [];
+    for (const attendee of attendees) {
+      const account = await ctx.runQuery(components.betterAuth.adapter.findOne, {
+        model: "user",
+        where: [{ field: "email", value: attendee.email }],
+      });
+
+      if (!account || account._id !== attendee.userid) {
+        results.push({ ...attendee, status: "account_not_found" as const });
+        continue;
+      }
+
+      const existing = await ctx.db
+        .query("checkins")
+        .withIndex("by_user_tenant_event", (q) =>
+          q.eq("userid", attendee.userid).eq("tenant", tenant).eq("eventid", eventid),
+        )
+        .first();
+
+      if (existing) {
+        results.push({ ...attendee, status: "already_checked_in" as const });
+        continue;
+      }
+
+      const id = await ctx.db.insert("checkins", {
+        userid: attendee.userid,
+        eventid,
+        firstname: attendee.firstname,
+        lastname: attendee.lastname,
+        email: attendee.email,
+        role,
+        timestamp: Date.now(),
+        tenant,
+      });
+
+      results.push({ ...attendee, id, status: "checked_in" as const });
+    }
+
+    return results;
+  },
+});
+
 export const getByEvent = query({
   args: {
     eventid: v.optional(v.string()),
