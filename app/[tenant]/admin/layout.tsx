@@ -32,7 +32,7 @@ const Layout = async ({ children, params }: AdminLayoutProps) => {
         <div className="w-full max-w-md space-y-4 text-center">
           <div className="flex justify-center">
             <Image
-              src={tenantConfigs[tenant].logo}
+              src={tenantConfigs[tenant].logo.src}
               alt="Logo"
               width={120}
               height={120}

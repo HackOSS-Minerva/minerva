@@ -48,7 +48,7 @@ export const PortalNav = ({
   registerHref,
 }: PortalNavProps) => {
   const { config } = getTenant(tenant);
-  const logo = config?.logo;
+  const logo = config?.logo.src;
   const portalLabel = portal === "live" ? "Hacker" : "Judge";
 
   // Flags are compile-time constants (see `lib/feature-flags.ts`), so

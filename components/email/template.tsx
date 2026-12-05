@@ -31,9 +31,9 @@ const Template = ({ children, name, preview, tenant }: TemplateProps) => {
           <Container className="mx-auto my-4 max-w-116.25 rounded border border-solid border-border p-5">
             <Section className="">
               <Img
-                src={tenant.logo}
-                width={194}
-                height={79}
+                src={tenant.logo.src}
+                width={tenant.logo.width}
+                height={tenant.logo.height}
                 alt={tenant.name}
                 className="mx-auto my-0"
               />
@@ -45,9 +45,7 @@ const Template = ({ children, name, preview, tenant }: TemplateProps) => {
               Hello <strong>{name ?? "Insert Name"}</strong>,
             </Text>
             {children}
-            <Text>
-              - {tenant.name} Team
-            </Text>
+            <Text>- {tenant.name} Team</Text>
             <Hr className="mx-0 my-6.5 w-full border border-solid border-border" />
             <Text>
               Visit{" "}
@@ -92,7 +90,11 @@ Template.PreviewProps = {
     instagram: "https://www.instagram.com/cutiehack_ucr",
     linkedin: "https://www.linkedin.com/company/cutiehack-ucr",
     discord: "https://discord.gg/33JTAhGHuu",
-    logo: "https://firebasestorage.googleapis.com/v0/b/minerva-615e2.firebasestorage.app/o/cutiehack%2Flogo.png?alt=media&token=01d530f1-afe5-4c98-9c4f-0bd5e196b8bf",
+    logo: {
+      src: "https://firebasestorage.googleapis.com/v0/b/minerva-615e2.firebasestorage.app/o/cutiehack%2Flogo.png?alt=media&token=01d530f1-afe5-4c98-9c4f-0bd5e196b8bf",
+      width: 100,
+      height: 100,
+    },
   },
 } satisfies TemplateProps;
 

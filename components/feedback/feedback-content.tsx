@@ -89,7 +89,7 @@ export const FeedbackContent = ({ tenant }: FeedbackContentProps) => {
 
   return (
     <>
-      <Image src={config.logo} alt="logo" width={200} height={200} />
+      <Image src={config.logo.src} alt="logo" width={200} height={200} />
       <Card className="w-full border-none sm:max-w-md">
         <CardHeader>
           <div className="px-4">
