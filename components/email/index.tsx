@@ -32,13 +32,7 @@ const Email = ({ type, role, name, tenant }: EmailProps) => {
 
   switch (type) {
     case "CONFIRMATION":
-      return (
-        <Confirmation
-          name={name}
-          preview={copy.CONFIRMATION.preview}
-          tenant={tenant}
-        />
-      );
+      return <Confirmation name={name} preview={copy.CONFIRMATION.preview} tenant={tenant} />;
     case "ACCEPTANCE":
       return (
         <Acceptance

@@ -29,15 +29,15 @@ const Template = ({ children, name, preview, tenant }: TemplateProps) => {
       <Tailwind>
         <Body className="m-0 bg-zinc-100 px-2 text-center font-sans">
           <Container className="mx-auto mt-8 w-full max-w-160 bg-white">
-            <Section className="px-6 py-4">
-             {/* EMAIL BANNER */}
-            </Section>
+            <Section className="px-6 py-4">{/* EMAIL BANNER */}</Section>
             <Section>
               <Row>
                 <Column className="px-4">
                   <Section className="rounded-lg bg-zinc-50 px-6 py-12">
                     {children}
-                    <Text className="mt-8 mb-0 text-base text-zinc-600 text-left">- {tenant.name} Team</Text>
+                    <Text className="mt-8 mb-0 text-left text-base text-zinc-600">
+                      - {tenant.name} Team
+                    </Text>
                   </Section>
                 </Column>
               </Row>

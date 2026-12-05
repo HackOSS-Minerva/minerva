@@ -58,13 +58,12 @@ export const DashboardPage = ({
         applyLabel="Apply to be a Participant"
       />
       <HeroSection startTime={live.startTime} endTime={live.endTime} />
-      {isAccepted && (
+      {isAccepted ? (
         <>
           <Separator className="my-6" />
-
           <Card>
             <CardContent className="grid gap-5 p-4 sm:p-6 lg:grid-cols-2 lg:gap-0">
-              <HackCreditsCard compact />
+              <HackCreditsCard compact checkinHref={`/${tenant}/live/checkin`} />
               <SubmissionSection
                 tenant={tenant}
                 submissionDeadline={new Date(live.deadline).getTime()}
@@ -73,6 +72,8 @@ export const DashboardPage = ({
           </Card>
           <TeamTableNumber tenant={tenant} />
         </>
+      ) : (
+        <HackCreditsCard checkinHref={`/${tenant}/live/checkin`} />
       )}
 
       <Separator className="my-6" />

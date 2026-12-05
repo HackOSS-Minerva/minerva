@@ -11,9 +11,9 @@ interface ConfirmationProps {
 const Confirmation = ({ name, preview, tenant }: ConfirmationProps) => {
   return (
     <Template name={name} preview={preview} tenant={tenant}>
-      <Text className="text-base text-zinc-600 text-left">
-        Thank you for applying, {name}! We appreciate your support towards {tenant.name}. Please keep an eye out for future{" "}
-        {tenant.name} emails regarding updates and announcements.
+      <Text className="text-left text-base text-zinc-600">
+        Thank you for applying, {name}! We appreciate your support towards {tenant.name}. Please
+        keep an eye out for future {tenant.name} emails regarding updates and announcements.
       </Text>
     </Template>
   );

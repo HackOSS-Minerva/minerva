@@ -12,10 +12,13 @@ interface AcceptanceProps {
 const Acceptance = ({ name, preview, tenant }: AcceptanceProps) => {
   return (
     <Template name={name} preview={preview} tenant={tenant}>
-      <Heading className="m-0 text-xl text-zinc-900 text-left font-semibold">Congratulations, {name}!</Heading>
-      <Text className="mx-auto mt-4 mb-8 text-base leading-7 text-zinc-600 text-left">
-        We are pleased to to offer you a spot at {tenant.name}! We will be using Discord as our primary communication platform regarding announcements,
-        events, workshops, activities, and more!
+      <Heading className="m-0 text-left text-xl font-semibold text-zinc-900">
+        Congratulations, {name}!
+      </Heading>
+      <Text className="mx-auto mt-4 mb-8 text-left text-base leading-7 text-zinc-600">
+        We are pleased to to offer you a spot at {tenant.name}! We will be using Discord as our
+        primary communication platform regarding announcements, events, workshops, activities, and
+        more!
       </Text>
       <Section className="mb-6 text-center">
         <Button
@@ -25,7 +28,7 @@ const Acceptance = ({ name, preview, tenant }: AcceptanceProps) => {
           Join Discord
         </Button>
       </Section>
-      <Text className="mx-auto mt-0 mb-0 text-base leading-7 text-zinc-600 text-left">
+      <Text className="mx-auto mt-0 mb-0 text-left text-base leading-7 text-zinc-600">
         We look forward to seeing you there!
       </Text>
     </Template>

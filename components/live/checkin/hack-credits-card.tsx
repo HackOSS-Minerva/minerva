@@ -3,15 +3,32 @@
 import { useConvexAuth, useQuery } from "convex/react";
 import { useParams } from "next/navigation";
 import { api } from "@/convex/_generated/api";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { getTenant, type TenantSlug } from "@/hooks/get-tenant";
+import { Card, CardDescription, CardHeader } from "@/components/ui/card";
+import type { TenantSlug } from "@/hooks/get-tenant";
+import Link from "next/link";
+import { RiArrowRightLine, RiQrCodeLine } from "@remixicon/react";
 
-export function HackCreditsCard({ compact = false }: { compact?: boolean }) {
+const checkinLinkClassName =
+  "group flex w-fit items-center gap-2 rounded-sm font-semibold text-zinc-900 transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
+
+export function HackCreditsCard({
+  compact = false,
+  checkinHref,
+}: {
+  compact?: boolean;
+  checkinHref: string;
+}) {
   const { tenant } = useParams<{ tenant: TenantSlug }>();
   const { isAuthenticated, isLoading } = useConvexAuth();
   const credits = useQuery(api.checkins.getHackCredits, isAuthenticated ? { tenant } : "skip");
-  const { config } = getTenant(tenant);
   const pending = isLoading || (isAuthenticated && credits === undefined);
+  const creditsSubtitle = pending
+    ? "Loading hack credits…"
+    : credits
+      ? `${credits.balance} hack credits · ${credits.checkinCount} ${
+          credits.checkinCount === 1 ? "check-in" : "check-ins"
+        }`
+      : "Sign in to view your hack credits.";
 
   if (compact) {
     return (
@@ -20,52 +37,38 @@ export function HackCreditsCard({ compact = false }: { compact?: boolean }) {
         aria-live="polite"
         aria-busy={pending}
       >
-        <h2 className="text-sm font-semibold">Hack credits</h2>
-        {pending ? (
-          <p className="text-sm text-muted-foreground">Loading…</p>
-        ) : credits ? (
-          <>
-            <p className="text-lg font-semibold">
-              {credits.balance} <span className="text-sm font-normal">credits</span>
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {credits.checkinCount} {credits.checkinCount === 1 ? "check-in" : "check-ins"}
-            </p>
-          </>
-        ) : (
-          <p className="text-sm text-muted-foreground">Sign in to view</p>
-        )}
+        <div className="space-y-2">
+          <div className="flex gap-2 text-base">
+            <Link href={checkinHref} className={checkinLinkClassName}>
+              <RiQrCodeLine className="size-5" aria-hidden="true" />
+              Check in
+              <RiArrowRightLine
+                className="size-4 transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
+          </div>
+          <p className="text-sm text-muted-foreground">{creditsSubtitle}</p>
+        </div>
       </section>
     );
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Hack credits</CardTitle>
+    <Card aria-busy={pending}>
+      <CardHeader className="gap-2 p-4 sm:p-6" aria-live="polite">
+        <div className="flex gap-2 text-base">
+          <Link href={checkinHref} className={checkinLinkClassName}>
+            <RiQrCodeLine className="size-5" aria-hidden="true" />
+            Check in
+            <RiArrowRightLine
+              className="size-4 transition-transform group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
+          </Link>
+        </div>
+        <CardDescription>{creditsSubtitle}</CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4" aria-live="polite" aria-busy={pending}>
-        {pending ? (
-          <p className="text-sm text-muted-foreground">Loading hack credits…</p>
-        ) : credits ? (
-          <>
-            <p className="flex items-baseline gap-2 text-3xl font-bold">
-              {credits.balance} <span className="text-base font-normal">credits</span>
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {credits.checkinCount} {credits.checkinCount === 1 ? "check-in" : "check-ins"}
-              {" · "}
-              {config.hackCreditsPerCheckin} credits each
-            </p>
-          </>
-        ) : (
-          <p className="text-sm text-muted-foreground">Sign in to view your hack credits.</p>
-        )}
-        <p className="text-sm text-muted-foreground">
-          Earn {config.hackCreditsPerCheckin} credits for each activity you check into. Credits are
-          valid only for {config.name} and cannot transfer to another hackathon.
-        </p>
-      </CardContent>
     </Card>
   );
 }
