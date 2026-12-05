@@ -3,12 +3,6 @@
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
   Drawer,
   DrawerClose,
   DrawerContent,
@@ -16,7 +10,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
-import { RiMoreLine, RiCloseLine } from "@remixicon/react";
+import { RiCloseLine } from "@remixicon/react";
 import { Label } from "@/components/ui/label";
 import { ColumnDef } from "@tanstack/react-table";
 import type { Doc } from "@/convex/_generated/dataModel";
@@ -221,31 +215,6 @@ export const columns: ColumnDef<FeedbackRecord>[] = [
       <Label className="px-1.5 text-muted-foreground">
         {formatTimestamp(row.original.timestamp)}
       </Label>
-    ),
-  },
-  {
-    id: "actions",
-    cell: ({ table, row }) => (
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            className="flex size-8 text-muted-foreground data-[state=open]:bg-muted"
-            size="icon"
-          >
-            <RiMoreLine />
-            <span className="sr-only">Open menu</span>
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-32">
-          <DropdownMenuItem
-            variant="destructive"
-            onClick={() => table.options.meta?.onDelete(row.original._id)}
-          >
-            Delete
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
     ),
   },
 ];
