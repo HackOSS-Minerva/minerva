@@ -152,7 +152,7 @@ export const CheckinActions = ({ users, role, onSuccess }: CheckinActionsProps) 
         onClick={() => setIsOpen(true)}
       >
         <RiCheckLine />
-        <span className="ml-1">Check in</span>
+        <span className="ml-1 hidden lg:inline">Check in</span>
       </Button>
       <DialogContent showCloseButton={!isCheckingIn}>
         <DialogHeader>

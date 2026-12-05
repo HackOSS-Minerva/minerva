@@ -1,14 +1,12 @@
 "use client";
 
 import {
-  RiArrowDownLine,
   RiArrowLeftLine,
   RiArrowRightLine,
   RiArrowLeftDoubleLine,
   RiArrowRightDoubleLine,
   RiFileCopyLine,
   RiDownloadLine,
-  RiLayout2Line,
   RiSwordLine,
   RiDeleteBinLine,
 } from "@remixicon/react";
@@ -24,15 +22,8 @@ import {
   type ColumnDef,
   type ColumnFiltersState,
   type SortingState,
-  type VisibilityState,
 } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -106,7 +97,6 @@ export const DataTable = <T extends ApplicantRow>({
   readOnly?: boolean;
 }) => {
   const [rowSelection, setRowSelection] = useState({});
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [globalFilter, setGlobalFilter] = useState("");
   const [vetting, setVetting] = useState(false);
@@ -156,7 +146,6 @@ export const DataTable = <T extends ApplicantRow>({
     columns: visibleColumns,
     state: {
       sorting,
-      columnVisibility,
       rowSelection,
       columnFilters,
       globalFilter,
@@ -167,7 +156,6 @@ export const DataTable = <T extends ApplicantRow>({
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     onGlobalFilterChange: setGlobalFilter,
-    onColumnVisibilityChange: setColumnVisibility,
     onPaginationChange: setPagination,
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
@@ -309,13 +297,6 @@ export const DataTable = <T extends ApplicantRow>({
         {emailRole && (
           <StatusActions table={table} role={emailRole} onSuccess={() => setRowSelection({})} />
         )}
-        {emailRole && !readOnly && (
-          <CheckinActions
-            users={selectedCheckinUsers}
-            role={emailRole}
-            onSuccess={() => setRowSelection({})}
-          />
-        )}
         <TableToolbar table={table} slug={slug} />
         <div className="ml-auto flex items-center gap-2">
           <Select defaultValue="accepted">
@@ -328,6 +309,13 @@ export const DataTable = <T extends ApplicantRow>({
               <SelectItem value="rejected">Rejected</SelectItem>
             </SelectContent>
           </Select>
+          {emailRole && !readOnly && (
+            <CheckinActions
+              users={selectedCheckinUsers}
+              role={emailRole}
+              onSuccess={() => setRowSelection({})}
+            />
+          )}
           <div className="flex items-center gap-2">
             {!readOnly &&
               (slug === "submissions" ? (
@@ -386,35 +374,6 @@ export const DataTable = <T extends ApplicantRow>({
                 <span className="ml-1 hidden lg:inline">Download CSV</span>
               </Button>
             )}
-
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm">
-                  <RiLayout2Line />
-                  <span>Columns</span>
-                  <RiArrowDownLine />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
-                {table
-                  .getAllColumns()
-                  .filter(
-                    (column) => typeof column.accessorFn !== "undefined" && column.getCanHide(),
-                  )
-                  .map((column) => {
-                    return (
-                      <DropdownMenuCheckboxItem
-                        key={column.id}
-                        className="capitalize"
-                        checked={column.getIsVisible()}
-                        onCheckedChange={(value) => column.toggleVisibility(!!value)}
-                      >
-                        {column.id}
-                      </DropdownMenuCheckboxItem>
-                    );
-                  })}
-              </DropdownMenuContent>
-            </DropdownMenu>
 
             {!readOnly && (
               <Button

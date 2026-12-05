@@ -113,7 +113,7 @@ const TableCellViewer = ({ item, readOnly }: { item: SubmissionRecord; readOnly?
               <div className="flex w-full items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-xs font-medium text-muted-foreground uppercase">Team Name</p>
-                  <DrawerTitle className="break-words">{item.teamName}</DrawerTitle>
+                  <DrawerTitle className="wrap-break-word">{item.teamName}</DrawerTitle>
                 </div>
                 <DrawerClose asChild>
                   <Button variant="ghost" size="icon" aria-label="Close submission">
