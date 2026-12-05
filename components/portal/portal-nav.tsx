@@ -73,7 +73,7 @@ export const PortalNav = ({
               alt="Logo"
               width={120}
               height={48}
-              className="h-16 w-auto object-contain"
+              className="h-12 w-auto max-w-24 object-contain md:h-16 md:max-w-none"
             />
           </span>
         )}

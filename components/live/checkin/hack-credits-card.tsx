@@ -32,11 +32,7 @@ export function HackCreditsCard({
 
   if (compact) {
     return (
-      <section
-        className="space-y-2 border-t pt-4 lg:border-t-0  lg:px-2 lg:pt-0"
-        aria-live="polite"
-        aria-busy={pending}
-      >
+      <section className="space-y-2 lg:px-2 lg:pt-0" aria-live="polite" aria-busy={pending}>
         <div className="space-y-2">
           <div className="flex gap-2 text-base">
             <Link href={checkinHref} className={checkinLinkClassName}>
