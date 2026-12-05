@@ -73,7 +73,9 @@ export const columns: ColumnDef<GoogleEvent>[] = [
       const schedule = formatEventSchedule(row.original);
       return (
         <div className="flex min-w-48 flex-col gap-0.5">
-          <span className="font-medium">{schedule.date}: {schedule.timeRange}</span>
+          <span className="font-medium">
+            {schedule.date}: {schedule.timeRange}
+          </span>
         </div>
       );
     },

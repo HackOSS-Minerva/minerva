@@ -104,7 +104,7 @@ export const ScheduleEventDrawer = ({
                   label="Updated"
                   value={valueOrFallback(event.updated)}
                 />
-                 <DetailRow
+                <DetailRow
                   icon={RiExternalLinkLine}
                   label="Calendar Link"
                   value={
@@ -122,7 +122,7 @@ export const ScheduleEventDrawer = ({
                     )
                   }
                 />
-                  <DetailRow
+                <DetailRow
                   icon={RiUserLine}
                   label="Email"
                   value={valueOrFallback(event.creator.email)}
