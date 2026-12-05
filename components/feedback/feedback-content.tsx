@@ -132,8 +132,7 @@ export const FeedbackContent = ({ tenant }: FeedbackContentProps) => {
 
             <Field>
               <FieldLabel>
-                Was there anything that you did not find beneficial about
-                {eventName}?
+                Was there anything that you did not find beneficial about {eventName}?
               </FieldLabel>
               <Textarea
                 placeholder="What could be improved or removed?"
@@ -164,8 +163,7 @@ export const FeedbackContent = ({ tenant }: FeedbackContentProps) => {
 
             <Field>
               <FieldLabel>
-                Is there anything else you&apos;d like to let us know about
-                {eventName}?
+                Is there anything else you&apos;d like to let us know about {eventName}?
               </FieldLabel>
               <Textarea
                 placeholder="Any additional thoughts or comments..."
