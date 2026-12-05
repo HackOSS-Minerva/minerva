@@ -13,7 +13,6 @@ export interface TenantConfig {
   instagram: string;
   linkedin: string;
   devpost?: string;
-  heart: string;
   logo: string;
   calendarid: string;
   hackCreditsPerCheckin: number;

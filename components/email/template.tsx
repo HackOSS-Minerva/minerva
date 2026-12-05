@@ -46,7 +46,7 @@ const Template = ({ children, name, preview, tenant }: TemplateProps) => {
             </Text>
             {children}
             <Text>
-              - {tenant.name} Team {tenant.heart}
+              - {tenant.name} Team
             </Text>
             <Hr className="mx-0 my-6.5 w-full border border-solid border-border" />
             <Text>
@@ -82,7 +82,7 @@ const Template = ({ children, name, preview, tenant }: TemplateProps) => {
 };
 
 Template.PreviewProps = {
-  children: "Email preview content",
+  children: "<Email preview content>",
   name: "Jane Doe",
   preview: "Email template preview",
   tenant: {
@@ -91,7 +91,6 @@ Template.PreviewProps = {
     email: "cutiehack@gmail.com",
     instagram: "https://www.instagram.com/cutiehack_ucr",
     linkedin: "https://www.linkedin.com/company/cutiehack-ucr",
-    heart: "",
     discord: "https://discord.gg/33JTAhGHuu",
     logo: "https://firebasestorage.googleapis.com/v0/b/minerva-615e2.firebasestorage.app/o/cutiehack%2Flogo.png?alt=media&token=01d530f1-afe5-4c98-9c4f-0bd5e196b8bf",
   },
