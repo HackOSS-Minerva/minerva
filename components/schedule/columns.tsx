@@ -6,22 +6,7 @@ import { RiArrowUpDownLine, RiExternalLinkLine } from "@remixicon/react";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { getDayOfWeek } from "@/lib/schedule";
-
-const formatTime = (dateTime?: string, timeZone?: string) => {
-  if (!dateTime) return "N/A";
-  try {
-    const date = new Date(dateTime);
-    if (isNaN(date.getTime())) return "N/A";
-    return date.toLocaleTimeString("en-US", {
-      hour: "2-digit",
-      minute: "2-digit",
-      timeZone: timeZone || undefined,
-    });
-  } catch {
-    return "N/A";
-  }
-};
+import { FALLBACK_EVENT_TIME_ZONE, formatEventSchedule, getDayOfWeek } from "@/lib/schedule";
 
 type EventStatus = "completed" | "ongoing" | "planned";
 
@@ -67,7 +52,7 @@ const eventStatusFilter = (row: Row<GoogleEvent>, _columnId: string, filterValue
 
 const dayOfWeekFilter = (row: Row<GoogleEvent>, _columnId: string, filterValues: string[]) => {
   const dateTime = row.original.start?.dateTime ?? row.original.start?.date;
-  const timeZone = row.original.start?.timeZone ?? "America/Los_Angeles";
+  const timeZone = row.original.start?.timeZone ?? FALLBACK_EVENT_TIME_ZONE;
   const day = getDayOfWeek(dateTime, timeZone);
   return filterValues.includes(day);
 };
@@ -75,75 +60,26 @@ const dayOfWeekFilter = (row: Row<GoogleEvent>, _columnId: string, filterValues:
 export const columns: ColumnDef<GoogleEvent>[] = [
   {
     id: "day",
-    header: "Day",
+    accessorFn: (event) => event.start?.dateTime ?? event.start?.date ?? "",
+    header: ({ column }) => (
+      <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+        Schedule
+        <RiArrowUpDownLine className="ml-2 h-4 w-4" />
+      </Button>
+    ),
     filterFn: dayOfWeekFilter,
-    enableSorting: false,
     enableHiding: false,
     cell: ({ row }) => {
-      const dateTime = row.original.start?.dateTime ?? row.original.start?.date;
-      const timeZone = row.original.start?.timeZone ?? "America/Los_Angeles";
-      return <span>{getDayOfWeek(dateTime, timeZone)}</span>;
-    },
-  },
-  {
-    accessorKey: "start",
-    header: ({ column }) => {
+      const schedule = formatEventSchedule(row.original);
       return (
-        <Button
-          variant="ghost"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-        >
-          Start
-          <RiArrowUpDownLine className="ml-2 h-4 w-4" />
-        </Button>
+        <div className="flex min-w-48 flex-col gap-0.5">
+          <span className="font-medium">{schedule.date}: {schedule.timeRange}</span>
+        </div>
       );
-    },
-    cell: ({ row }) => {
-      const dateTime = row.original.start?.dateTime;
-      const isAllDay = !dateTime && Boolean(row.original.start?.date);
-      const timeZone = row.original.start?.timeZone ?? "America/Los_Angeles";
-
-      if (isAllDay) {
-        return <span className="text-xs font-medium text-muted-foreground italic">All Day</span>;
-      }
-
-      return <span className="font-medium">{formatTime(dateTime, timeZone)}</span>;
     },
     sortingFn: (rowA, rowB) => {
       const aStr = rowA.original.start?.dateTime ?? rowA.original.start?.date;
       const bStr = rowB.original.start?.dateTime ?? rowB.original.start?.date;
-      const a = aStr ? new Date(aStr).getTime() : 0;
-      const b = bStr ? new Date(bStr).getTime() : 0;
-      return a - b;
-    },
-  },
-  {
-    accessorKey: "end",
-    header: ({ column }) => {
-      return (
-        <Button
-          variant="ghost"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-        >
-          End
-          <RiArrowUpDownLine className="ml-2 h-4 w-4" />
-        </Button>
-      );
-    },
-    cell: ({ row }) => {
-      const dateTime = row.original.end?.dateTime;
-      const isAllDay = !dateTime && Boolean(row.original.end?.date);
-      const timeZone = row.original.end?.timeZone ?? "America/Los_Angeles";
-
-      if (isAllDay) {
-        return <span className="text-xs font-medium text-muted-foreground italic">All Day</span>;
-      }
-
-      return <span className="font-medium">{formatTime(dateTime, timeZone)}</span>;
-    },
-    sortingFn: (rowA, rowB) => {
-      const aStr = rowA.original.end?.dateTime ?? rowA.original.end?.date;
-      const bStr = rowB.original.end?.dateTime ?? rowB.original.end?.date;
       const a = aStr ? new Date(aStr).getTime() : 0;
       const b = bStr ? new Date(bStr).getTime() : 0;
       return a - b;
@@ -216,7 +152,10 @@ export const columns: ColumnDef<GoogleEvent>[] = [
           variant="ghost"
           size="icon"
           className="h-8 w-8 p-0"
-          onClick={() => window.open(event.htmlLink, "_blank")}
+          onClick={(clickEvent) => {
+            clickEvent.stopPropagation();
+            window.open(event.htmlLink, "_blank");
+          }}
         >
           <span className="sr-only">Open in Google Calendar</span>
           <RiExternalLinkLine className="h-4 w-4" />

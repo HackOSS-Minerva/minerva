@@ -1,14 +1,19 @@
 "use client";
 
+import { useState } from "react";
 import { useSchedule, useScheduleValidation } from "@/hooks/use-schedule";
 import { columns } from "@/components/schedule/columns";
 import { DataTable } from "@/components/schedule/data-table";
+import { ScheduleEventDrawer } from "@/components/schedule/event-drawer";
 import { IncompleteEventsAlert } from "@/components/schedule/incomplete-events-alert";
 import { ScheduleValidationSuccess } from "@/components/schedule/schedule-validation-success";
+import type { GoogleEvent } from "@/types/calendar";
 
 const ScheduleContent = () => {
   const { data, isLoading, isError, error } = useSchedule();
   const { incompleteEvents, totalCount } = useScheduleValidation();
+  const [selectedEvent, setSelectedEvent] = useState<GoogleEvent | null>(null);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   if (isLoading) {
     return (
@@ -43,7 +48,20 @@ const ScheduleContent = () => {
         <ScheduleValidationSuccess totalCount={totalCount} />
       )}
 
-      <DataTable columns={columns} data={displayedEvents} />
+      <DataTable
+        columns={columns}
+        data={displayedEvents}
+        onRowClick={(event) => {
+          setSelectedEvent(event);
+          setIsDrawerOpen(true);
+        }}
+        getRowLabel={(event) => `View details for ${event.summary?.trim() || "Untitled Event"}`}
+      />
+      <ScheduleEventDrawer
+        event={selectedEvent}
+        open={isDrawerOpen}
+        onOpenChange={setIsDrawerOpen}
+      />
     </div>
   );
 };

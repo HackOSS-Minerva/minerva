@@ -8,6 +8,12 @@ export interface ScheduleEventOption {
   group: string;
 }
 
+export interface EventScheduleDisplay {
+  date: string;
+  timeRange: string;
+  timeZone: string;
+}
+
 /** Fallback when a calendar event has no explicit time zone (tenants are UCR). */
 export const FALLBACK_EVENT_TIME_ZONE = "America/Los_Angeles";
 /** Calendar refetch cadence, shared by the server fetch + client query. */
@@ -36,6 +42,63 @@ export const getDayOfWeek = (dateTime?: string, timeZone?: string): string => {
   } catch {
     return "N/A";
   }
+};
+
+/** Formats an event's date, time range, and timezone for schedule displays. */
+export const formatEventSchedule = (event: GoogleEvent): EventScheduleDisplay => {
+  const isAllDay = !event.start.dateTime && Boolean(event.start.date);
+  const candidateTimeZone = event.start.timeZone ?? event.end.timeZone ?? FALLBACK_EVENT_TIME_ZONE;
+  let timeZone = candidateTimeZone;
+
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone });
+  } catch {
+    timeZone = FALLBACK_EVENT_TIME_ZONE;
+  }
+
+  const startValue = event.start.dateTime ?? event.start.date;
+  const startDate = startValue ? new Date(startValue) : undefined;
+  const validStartDate = startDate && !isNaN(startDate.getTime()) ? startDate : undefined;
+  const date = validStartDate
+    ? validStartDate.toLocaleDateString("en-US", {
+        weekday: "long",
+        month: "numeric",
+        day: "numeric",
+        year: "numeric",
+        timeZone: isAllDay ? "UTC" : timeZone,
+      })
+    : "Date unavailable";
+
+  const allDayZoneDate = event.start.date ? new Date(`${event.start.date}T12:00:00Z`) : undefined;
+  const zoneDate =
+    (isAllDay && allDayZoneDate && !isNaN(allDayZoneDate.getTime()) ? allDayZoneDate : undefined) ??
+    validStartDate ??
+    new Date();
+  const zoneName =
+    new Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "long" })
+      .formatToParts(zoneDate)
+      .find((part) => part.type === "timeZoneName")?.value ?? timeZone;
+
+  const formatTime = (value?: string) => {
+    if (!value) return "Time unavailable";
+    const dateTime = new Date(value);
+    if (isNaN(dateTime.getTime())) return "Time unavailable";
+    return dateTime.toLocaleTimeString("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+      timeZone,
+    });
+  };
+
+  const timeRange = isAllDay
+    ? "All day"
+    : `${formatTime(event.start.dateTime)} – ${formatTime(event.end.dateTime)}`;
+
+  return {
+    date,
+    timeRange,
+    timeZone: `${zoneName} (${timeZone})`,
+  };
 };
 
 /** Group events into `[dayLabel, options]` for grouped `<Select>`, API order kept. */
