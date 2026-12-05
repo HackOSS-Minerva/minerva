@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Field, FieldLabel, FieldDescription, FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -40,7 +40,6 @@ interface SubmissionFormPageProps {
 }
 
 export const SubmissionFormPage = ({ tenant }: SubmissionFormPageProps) => {
-  const router = useRouter();
   const { form, existingSubmission, isLoadingSubmission } = useSubmissions({ tenant });
   const isSubmitting = useStore(form.store, (state) => state.isSubmitting);
   const isEditing = Boolean(existingSubmission);
@@ -636,13 +635,15 @@ export const SubmissionFormPage = ({ tenant }: SubmissionFormPageProps) => {
               <form.Subscribe selector={(state) => state.isSubmitting}>
                 {(isSubmitting) => (
                   <>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => router.push(`/${tenant}/live/dashboard`)}
-                      disabled={isSubmitting}
-                    >
-                      Cancel
+                    <Button asChild variant="outline">
+                      <Link
+                        href={`/${tenant}/live/dashboard`}
+                        aria-disabled={isSubmitting}
+                        tabIndex={isSubmitting ? -1 : undefined}
+                        className={isSubmitting ? "pointer-events-none opacity-50" : undefined}
+                      >
+                        Cancel
+                      </Link>
                     </Button>
                     <Button type="submit" disabled={isSubmitting} aria-disabled={isSubmitting}>
                       {isSubmitting ? (

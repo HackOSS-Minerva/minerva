@@ -4,6 +4,7 @@ import Image from "next/image";
 import { Suspense, useState } from "react";
 import { use } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import type { TenantPageProps } from "@/types/layouts";
@@ -44,10 +45,6 @@ const SignInContent = ({ tenant }: { tenant: TenantSlug }) => {
     router.refresh();
   };
 
-  const handleBackToTenant = () => {
-    router.push(tenantDomain);
-  };
-
   return (
     <div className="flex min-h-screen items-center justify-center p-6">
       <div className="w-full max-w-sm space-y-2">
@@ -83,8 +80,8 @@ const SignInContent = ({ tenant }: { tenant: TenantSlug }) => {
           )}
         </div>
 
-        <Button variant="outline" className="w-full" onClick={handleBackToTenant}>
-          Back to {tenantName}
+        <Button asChild variant="outline" className="w-full">
+          <Link href={tenantDomain}>Back to {tenantName}</Link>
         </Button>
       </div>
     </div>
