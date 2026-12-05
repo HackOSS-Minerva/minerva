@@ -1,12 +1,12 @@
 import Template from "./template";
 import { Button, Section, Text } from "@react-email/components";
-import type { TenantConfig } from "@/hooks/get-tenant";
+import type { EmailTenant } from "./types";
 
 interface AcceptanceProps {
   name: string;
   position: string;
   preview: string;
-  tenant: TenantConfig;
+  tenant: EmailTenant;
 }
 
 const Acceptance = ({ name, position, preview, tenant }: AcceptanceProps) => {
@@ -32,5 +32,21 @@ const Acceptance = ({ name, position, preview, tenant }: AcceptanceProps) => {
     </Template>
   );
 };
+
+Acceptance.PreviewProps = {
+  name: "Jane Doe",
+  position: "participant",
+  preview: "You have been accepted!",
+  tenant: {
+    name: "Cutie Hack",
+    domain: "https://www.cutiehack.com",
+    discord: "https://discord.gg/33JTAhGHuu",
+    email: "cutiehack@gmail.com",
+    instagram: "https://www.instagram.com/cutiehack_ucr",
+    linkedin: "https://www.linkedin.com/company/cutiehack-ucr",
+    heart: "",
+    logo: "https://firebasestorage.googleapis.com/v0/b/minerva-615e2.firebasestorage.app/o/cutiehack%2Flogo.png?alt=media&token=01d530f1-afe5-4c98-9c4f-0bd5e196b8bf",
+  },
+} satisfies AcceptanceProps;
 
 export default Acceptance;

@@ -1,12 +1,12 @@
 import Template from "./template";
 import { Text } from "@react-email/components";
-import type { TenantConfig } from "@/hooks/get-tenant";
+import type { EmailTenant } from "./types";
 
 interface ConfirmationProps {
   name: string;
   position: string;
   preview: string;
-  tenant: TenantConfig;
+  tenant: EmailTenant;
 }
 
 const Confirmation = ({ name, position, preview, tenant }: ConfirmationProps) => {
@@ -22,5 +22,21 @@ const Confirmation = ({ name, position, preview, tenant }: ConfirmationProps) =>
     </Template>
   );
 };
+
+Confirmation.PreviewProps = {
+  name: "Jane Doe",
+  position: "participant",
+  preview: "Thank you for applying.",
+  tenant: {
+    name: "Cutie Hack",
+    domain: "https://www.cutiehack.com",
+    email: "cutiehack@gmail.com",
+    instagram: "https://www.instagram.com/cutiehack_ucr",
+    linkedin: "https://www.linkedin.com/company/cutiehack-ucr",
+    heart: "",
+    discord: "https://discord.gg/33JTAhGHuu",
+    logo: "https://firebasestorage.googleapis.com/v0/b/minerva-615e2.firebasestorage.app/o/cutiehack%2Flogo.png?alt=media&token=01d530f1-afe5-4c98-9c4f-0bd5e196b8bf",
+  },
+} satisfies ConfirmationProps;
 
 export default Confirmation;

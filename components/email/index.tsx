@@ -3,13 +3,13 @@ import { AppError } from "@/lib/app-error";
 import Confirmation from "./confirmation";
 import Rejection from "./rejection";
 import type { EmailRole, EmailType } from "@/types/email";
-import type { TenantConfig } from "@/hooks/get-tenant";
+import type { EmailTenant } from "./types";
 
 interface EmailProps {
   type: EmailType;
   role: EmailRole;
   name: string;
-  tenant: TenantConfig;
+  tenant: EmailTenant & { discord: string };
 }
 
 const copy: Record<EmailType, { preview: string; subject: string }> = {
@@ -66,6 +66,22 @@ const Email = ({ type, role, name, tenant }: EmailProps) => {
     }
   }
 };
+
+Email.PreviewProps = {
+  type: "ACCEPTANCE",
+  role: "participant",
+  name: "Jane Doe",
+  tenant: {
+    name: "Cutie Hack",
+    domain: "https://www.cutiehack.com",
+    discord: "https://discord.gg/33JTAhGHuu",
+    email: "cutiehack@gmail.com",
+    instagram: "https://www.instagram.com/cutiehack_ucr",
+    linkedin: "https://www.linkedin.com/company/cutiehack-ucr",
+    heart: "",
+    logo: "https://firebasestorage.googleapis.com/v0/b/minerva-615e2.firebasestorage.app/o/cutiehack%2Flogo.png?alt=media&token=01d530f1-afe5-4c98-9c4f-0bd5e196b8bf",
+  },
+} satisfies EmailProps;
 
 export const getEmailSubject = (type: EmailType) => copy[type].subject;
 
