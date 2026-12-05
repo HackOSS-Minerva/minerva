@@ -1,16 +1,16 @@
 import {
   Body,
+  Column,
   Container,
   Head,
-  Heading,
   Hr,
   Html,
-  Img,
-  Preview,
-  Section,
-  Text,
-  Tailwind,
   Link,
+  Preview,
+  Row,
+  Section,
+  Tailwind,
+  Text,
 } from "@react-email/components";
 import type { EmailTenant } from "./types";
 
@@ -27,51 +27,49 @@ const Template = ({ children, name, preview, tenant }: TemplateProps) => {
       <Head />
       <Preview>{preview}</Preview>
       <Tailwind>
-        <Body className="mx-auto my-auto bg-white px-2 font-sans">
-          <Container className="mx-auto my-4 max-w-116.25 rounded border border-solid border-border p-5">
-            <Section className="">
-              <Img
-                src={tenant.logo.src}
-                width={tenant.logo.width}
-                height={tenant.logo.height}
-                alt={tenant.name}
-                className="mx-auto my-0"
-              />
+        <Body className="m-0 bg-zinc-100 px-2 text-center font-sans">
+          <Container className="mx-auto mt-8 w-full max-w-160 bg-white">
+            <Section className="px-6 py-4">
+             {/* EMAIL BANNER */}
             </Section>
-            <Heading className="mx-0 my-2 p-0 text-center text-xl font-normal text-black">
-              Thank you for applying!
-            </Heading>
-            <Text className="leading-6 text-black">
-              Hello <strong>{name ?? "Insert Name"}</strong>,
-            </Text>
-            {children}
-            <Text>- {tenant.name} Team</Text>
-            <Hr className="mx-0 my-6.5 w-full border border-solid border-border" />
-            <Text>
-              Visit{" "}
-              <Link href={tenant.domain} className="text-blue-600">
-                {tenant.domain.replace("https://www.", "")}
-              </Link>{" "}
-              for more information about {tenant.name} and follow us on{" "}
-              <Link href={tenant.instagram} className="text-blue-600">
-                Instagram
-              </Link>{" "}
-              and{" "}
-              <Link href={tenant.linkedin} className="text-blue-600">
-                LinkedIn
-              </Link>{" "}
-              for up to date information and announcements.
-            </Text>
-            <Text className="text-xs leading-6 text-muted-foreground">
-              This invitation was intended for{" "}
-              <span className="text-black">{name ?? "Insert Name"}</span>. If you were not expecting
-              this email, you can ignore this email. If you are concerned about your account&apos;s
-              safety, please contact{" "}
-              <Link href={`mailto:${tenant.email}`} className="text-blue-600">
-                {tenant.email}
-              </Link>{" "}
-              to get in touch with us.
-            </Text>
+            <Section>
+              <Row>
+                <Column className="px-4">
+                  <Section className="rounded-lg bg-zinc-50 px-6 py-12">
+                    {children}
+                    <Text className="mt-8 mb-0 text-base text-zinc-600 text-left">- {tenant.name} Team</Text>
+                  </Section>
+                </Column>
+              </Row>
+            </Section>
+            <Section className="px-6 py-10 text-center">
+              <Text className="mx-auto mt-0 mb-8 max-w-110 text-sm leading-6 text-zinc-500">
+                Visit{" "}
+                <Link href={tenant.domain} className="text-zinc-700 underline">
+                  {tenant.domain.replace("https://www.", "")}
+                </Link>{" "}
+                for more information about {tenant.name} and follow us on{" "}
+                <Link href={tenant.instagram} className="text-zinc-700 underline">
+                  Instagram
+                </Link>{" "}
+                and{" "}
+                <Link href={tenant.linkedin} className="text-zinc-700 underline">
+                  LinkedIn
+                </Link>{" "}
+                for up to date information and announcements.
+              </Text>
+              <Hr className="mx-auto my-6 w-full border border-solid border-zinc-200" />
+              <Text className="m-0 text-xs leading-5 text-zinc-500">
+                This invitation was intended for{" "}
+                <span className="text-zinc-700">{name ?? "Insert Name"}</span>. If you were not
+                expecting this email, you can ignore this email. If you are concerned about your
+                account&apos;s safety, please contact{" "}
+                <Link href={`mailto:${tenant.email}`} className="text-zinc-700 underline">
+                  {tenant.email}
+                </Link>{" "}
+                to get in touch with us.
+              </Text>
+            </Section>
           </Container>
         </Body>
       </Tailwind>
@@ -90,11 +88,6 @@ Template.PreviewProps = {
     instagram: "https://www.instagram.com/cutiehack_ucr",
     linkedin: "https://www.linkedin.com/company/cutiehack-ucr",
     discord: "https://discord.gg/33JTAhGHuu",
-    logo: {
-      src: "https://firebasestorage.googleapis.com/v0/b/minerva-615e2.firebasestorage.app/o/cutiehack%2Flogo.png?alt=media&token=01d530f1-afe5-4c98-9c4f-0bd5e196b8bf",
-      width: 100,
-      height: 100,
-    },
   },
 } satisfies TemplateProps;
 

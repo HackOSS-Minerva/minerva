@@ -12,11 +12,11 @@ interface RejectionProps {
 const Rejection = ({ name, position, preview, tenant }: RejectionProps) => {
   return (
     <Template name={name} preview={preview} tenant={tenant}>
-      <Text>
+      <Text className="mx-auto mt-0 mb-6 text-base leading-7 text-zinc-600 text-left">
         Thank you for applying to {tenant.name} as a {position ?? "Insert Position"}. Unfortunately,
         due to particular circumstances we are unable to provide you a spot at {tenant.name}.
       </Text>
-      <Text>
+      <Text className="mx-auto mt-0 mb-0 text-base leading-7 text-zinc-600 text-left">
         However, we loved getting to know you and hope that you apply next year. If you have any
         questions, please reach out at {tenant.email}
       </Text>
@@ -35,11 +35,6 @@ Rejection.PreviewProps = {
     instagram: "https://www.instagram.com/cutiehack_ucr",
     linkedin: "https://www.linkedin.com/company/cutiehack-ucr",
     discord: "https://discord.gg/33JTAhGHuu",
-    logo: {
-      src: "https://firebasestorage.googleapis.com/v0/b/minerva-615e2.firebasestorage.app/o/cutiehack%2Flogo.png?alt=media&token=01d530f1-afe5-4c98-9c4f-0bd5e196b8bf",
-      width: 100,
-      height: 100,
-    },
   },
 } satisfies RejectionProps;
 

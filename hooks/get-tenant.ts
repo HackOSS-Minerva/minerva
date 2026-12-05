@@ -15,8 +15,6 @@ export interface TenantConfig {
   devpost?: string;
   logo: {
     src: string;
-    width: number;
-    height: number;
   };
   calendarid: string;
   hackCreditsPerCheckin: number;
