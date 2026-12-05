@@ -41,10 +41,12 @@ export const FilterToolbar = <TData extends RowData>({
   table,
   allFilterOptions,
   onSearchChange,
+  searchPlaceholder,
 }: {
   table: Table<TData>;
   allFilterOptions: FilterOption[];
   onSearchChange?: (query: string) => void;
+  searchPlaceholder?: string;
 }) => {
   const anchor = useComboboxAnchor();
 
@@ -170,7 +172,11 @@ export const FilterToolbar = <TData extends RowData>({
             )}
           </ComboboxValue>
           <ComboboxChipsInput
-            placeholder={onSearchChange ? "Search name/email or filter..." : "Filter by..."}
+            placeholder={
+              onSearchChange
+                ? (searchPlaceholder ?? "Search name/email or filter...")
+                : "Filter by..."
+            }
           />
         </ComboboxChips>
         <ComboboxContent anchor={anchor}>

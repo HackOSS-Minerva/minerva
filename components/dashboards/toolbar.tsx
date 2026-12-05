@@ -17,9 +17,23 @@ import {
   teams,
 } from "@/data/information";
 import { formatShirtSize, toTitleCase } from "@/lib/localization";
+import type { SubmissionReviewStatus } from "@/lib/vetting/types";
+import { reviewStatusMeta } from "./vetting-status";
 
 const buildFilterOptions = (slug: string): FilterOption[] => {
   const options: FilterOption[] = [];
+
+  if (slug === "submissions") {
+    const reviewStatuses: SubmissionReviewStatus[] = ["verified", "needs_review", "disqualified"];
+    reviewStatuses.forEach((status) =>
+      options.push({
+        value: `vetted:${status}`,
+        label: reviewStatusMeta[status].label,
+        group: "Review Status",
+        columnId: "vetted",
+      }),
+    );
+  }
 
   statuses.forEach((s) =>
     options.push({
@@ -132,12 +146,13 @@ const buildFilterOptions = (slug: string): FilterOption[] => {
   return options;
 };
 
-const personSearchDashboards = new Set([
+const searchableDashboards = new Set([
   "participants",
   "volunteers",
   "superadmins",
   "judges",
   "speakers",
+  "submissions",
 ]);
 
 export const TableToolbar = <TData extends RowData>({
@@ -153,7 +168,12 @@ export const TableToolbar = <TData extends RowData>({
       table={table}
       allFilterOptions={allFilterOptions}
       onSearchChange={
-        personSearchDashboards.has(slug) ? (query) => table.setGlobalFilter(query) : undefined
+        searchableDashboards.has(slug) ? (query) => table.setGlobalFilter(query) : undefined
+      }
+      searchPlaceholder={
+        slug === "submissions"
+          ? "Search team/project or filter..."
+          : "Search name/email or filter..."
       }
     />
   );

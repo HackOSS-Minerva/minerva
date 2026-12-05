@@ -343,5 +343,7 @@ export const columns: ColumnDef<SubmissionRecord>[] = [
     accessorKey: "vetted",
     header: "Review",
     cell: ({ row }) => <ReviewCell item={row.original} />,
+    filterFn: (row, columnId, filterValue) =>
+      Array.isArray(filterValue) && filterValue.includes(row.getValue(columnId)),
   },
 ];

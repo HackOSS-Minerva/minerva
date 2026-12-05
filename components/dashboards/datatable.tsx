@@ -175,12 +175,24 @@ export const DataTable = <T extends ApplicantRow>({
     getFacetedRowModel: getFacetedRowModel(),
     getFacetedUniqueValues: getFacetedUniqueValues(),
     globalFilterFn: (row, _columnId, filterValue) => {
-      if (!emailRole) return true;
-
       const query = String(filterValue ?? "")
         .trim()
         .toLowerCase();
       if (!query) return true;
+
+      if (isSubmissions) {
+        const submission = row.original;
+        return (
+          ("teamName" in submission &&
+            typeof submission.teamName === "string" &&
+            submission.teamName.toLowerCase().includes(query)) ||
+          ("projectName" in submission &&
+            typeof submission.projectName === "string" &&
+            submission.projectName.toLowerCase().includes(query))
+        );
+      }
+
+      if (!emailRole) return true;
 
       const firstname = row.original.firstname ?? "";
       const lastname = row.original.lastname ?? "";
@@ -192,7 +204,9 @@ export const DataTable = <T extends ApplicantRow>({
       );
     },
     getColumnCanGlobalFilter: (column) =>
-      emailRole !== undefined && ["firstname", "lastname", "email"].includes(column.id),
+      isSubmissions
+        ? ["teamName", "projectName"].includes(column.id)
+        : emailRole !== undefined && ["firstname", "lastname", "email"].includes(column.id),
     meta: {
       readOnly,
       onDelete: (id: string) => {
