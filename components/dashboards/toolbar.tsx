@@ -132,6 +132,14 @@ const buildFilterOptions = (slug: string): FilterOption[] => {
   return options;
 };
 
+const personSearchDashboards = new Set([
+  "participants",
+  "volunteers",
+  "superadmins",
+  "judges",
+  "speakers",
+]);
+
 export const TableToolbar = <TData extends RowData>({
   table,
   slug,
@@ -140,5 +148,13 @@ export const TableToolbar = <TData extends RowData>({
   slug: string;
 }) => {
   const allFilterOptions = React.useMemo(() => buildFilterOptions(slug), [slug]);
-  return <FilterToolbar table={table} allFilterOptions={allFilterOptions} />;
+  return (
+    <FilterToolbar
+      table={table}
+      allFilterOptions={allFilterOptions}
+      onSearchChange={
+        personSearchDashboards.has(slug) ? (query) => table.setGlobalFilter(query) : undefined
+      }
+    />
+  );
 };

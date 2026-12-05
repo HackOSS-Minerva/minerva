@@ -174,6 +174,25 @@ export const DataTable = <T extends ApplicantRow>({
     getSortedRowModel: getSortedRowModel(),
     getFacetedRowModel: getFacetedRowModel(),
     getFacetedUniqueValues: getFacetedUniqueValues(),
+    globalFilterFn: (row, _columnId, filterValue) => {
+      if (!emailRole) return true;
+
+      const query = String(filterValue ?? "")
+        .trim()
+        .toLowerCase();
+      if (!query) return true;
+
+      const firstname = row.original.firstname ?? "";
+      const lastname = row.original.lastname ?? "";
+      const fullName = `${firstname} ${lastname}`.trim();
+      const email = row.original.email ?? "";
+
+      return [firstname, lastname, fullName, email].some((value) =>
+        value.toLowerCase().includes(query),
+      );
+    },
+    getColumnCanGlobalFilter: (column) =>
+      emailRole !== undefined && ["firstname", "lastname", "email"].includes(column.id),
     meta: {
       readOnly,
       onDelete: (id: string) => {

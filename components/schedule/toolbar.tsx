@@ -32,12 +32,19 @@ export const getColumnValue = (value: string): string => {
   return value.split(":").slice(1).join(":");
 };
 
+const QUERY_FILTER_PREFIX = "query:";
+
+const getQueryFilterValue = (value: string): string | undefined =>
+  value.startsWith(QUERY_FILTER_PREFIX) ? value.slice(QUERY_FILTER_PREFIX.length) : undefined;
+
 export const FilterToolbar = <TData extends RowData>({
   table,
   allFilterOptions,
+  onSearchChange,
 }: {
   table: Table<TData>;
   allFilterOptions: FilterOption[];
+  onSearchChange?: (query: string) => void;
 }) => {
   const anchor = useComboboxAnchor();
 
@@ -52,8 +59,13 @@ export const FilterToolbar = <TData extends RowData>({
   const handleValueChange = (values: string[]) => {
     setSelectedValues(values);
 
+    const queryValue = values.map(getQueryFilterValue).find((value) => value !== undefined);
+    onSearchChange?.(queryValue ?? "");
+
     const filterMap = new Map<string, string[]>();
     for (const composite of values) {
+      if (getQueryFilterValue(composite) !== undefined) continue;
+
       const colId = getColumnId(composite);
       const colVal = getColumnValue(composite);
       const existing = filterMap.get(colId) ?? [];
@@ -69,6 +81,16 @@ export const FilterToolbar = <TData extends RowData>({
     table.setColumnFilters(columnFilters);
   };
 
+  const saveQueryFilter = (query: string) => {
+    const normalizedQuery = query.trim();
+    setSelectedValues((values) => [
+      ...values.filter((value) => getQueryFilterValue(value) === undefined),
+      ...(normalizedQuery ? [`${QUERY_FILTER_PREFIX}${normalizedQuery}`] : []),
+    ]);
+    setInputValue("");
+    onSearchChange?.(normalizedQuery);
+  };
+
   const filteredOptions = React.useMemo(() => {
     if (!inputValue) return filterOptions;
     const q = inputValue.toLowerCase();
@@ -76,6 +98,17 @@ export const FilterToolbar = <TData extends RowData>({
       (opt) => opt.label.toLowerCase().includes(q) || opt.group.toLowerCase().includes(q),
     );
   }, [inputValue, filterOptions]);
+
+  const queryOption = React.useMemo(() => {
+    const query = inputValue.trim();
+    if (!onSearchChange || !query) return undefined;
+    return {
+      value: `${QUERY_FILTER_PREFIX}${query}`,
+      label: `Query: ${query}`,
+      group: "Query",
+      columnId: "query",
+    };
+  }, [inputValue, onSearchChange]);
 
   const groupedFiltered = React.useMemo(() => {
     const map = new Map<string, FilterOption[]>();
@@ -87,24 +120,48 @@ export const FilterToolbar = <TData extends RowData>({
     return Array.from(map.entries());
   }, [filteredOptions]);
 
+  const comboboxFilteredItems = React.useMemo(
+    () => (queryOption ? [...filteredOptions, queryOption] : filteredOptions),
+    [filteredOptions, queryOption],
+  );
+
   return (
     <div className="flex w-full items-center gap-2">
       <Combobox
         multiple
         autoHighlight
         value={selectedValues}
+        inputValue={inputValue}
         onValueChange={handleValueChange}
-        onInputValueChange={setInputValue}
-        filteredItems={filteredOptions}
+        onInputValueChange={(value, eventDetails) => {
+          if (eventDetails.reason === "input-clear") {
+            if (onSearchChange && inputValue.trim()) {
+              saveQueryFilter(inputValue);
+            } else {
+              setInputValue("");
+            }
+            return;
+          }
+
+          setInputValue(value);
+          if (onSearchChange) {
+            setSelectedValues((values) =>
+              values.filter((selectedValue) => getQueryFilterValue(selectedValue) === undefined),
+            );
+            onSearchChange(value);
+          }
+        }}
+        filteredItems={comboboxFilteredItems}
       >
         <ComboboxChips ref={anchor} className="w-full min-w-0">
           <ComboboxValue>
             {(values: string[]) => (
               <>
                 {values.map((value: string) => {
+                  const query = getQueryFilterValue(value);
                   const option = filterOptions.find((o) => o.value === value);
-                  const label = option?.label ?? value;
-                  const group = option?.group ?? "";
+                  const label = query ?? option?.label ?? value;
+                  const group = query !== undefined ? "Query" : (option?.group ?? "");
                   return (
                     <ComboboxChip key={value}>{group ? `${group}: ${label}` : label}</ComboboxChip>
                   );
@@ -112,7 +169,9 @@ export const FilterToolbar = <TData extends RowData>({
               </>
             )}
           </ComboboxValue>
-          <ComboboxChipsInput placeholder="Filter by..." />
+          <ComboboxChipsInput
+            placeholder={onSearchChange ? "Search name/email or filter..." : "Filter by..."}
+          />
         </ComboboxChips>
         <ComboboxContent anchor={anchor}>
           <ComboboxEmpty>No items found.</ComboboxEmpty>
@@ -127,6 +186,12 @@ export const FilterToolbar = <TData extends RowData>({
                 ))}
               </ComboboxGroup>
             ))}
+            {queryOption && (
+              <ComboboxGroup key="query">
+                <ComboboxLabel>Search Query</ComboboxLabel>
+                <ComboboxItem value={queryOption.value}>{queryOption.label}</ComboboxItem>
+              </ComboboxGroup>
+            )}
           </ComboboxList>
         </ComboboxContent>
       </Combobox>
