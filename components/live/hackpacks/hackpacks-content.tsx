@@ -9,6 +9,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { RiSearchLine, RiExternalLinkLine, RiStarFill } from "@remixicon/react";
 import type { Hackpack } from "@/data/hackpacks";
 import Link from "next/link";
+import { EmptyState } from "@/components/ui/page-state";
 
 const CATEGORIES = ["All", "Web Development", "AI/ML", "Bots", "General"] as const;
 
@@ -51,7 +52,7 @@ export const HackpacksContent = () => {
         </TabsList>
         <TabsContent value={activeCategory} className="mt-4">
           {filtered.length === 0 && (
-            <p className="text-center text-sm text-muted-foreground">No resources found.</p>
+            <EmptyState title="No resources found" className="col-span-full" />
           )}
           {filtered.length > 0 && (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

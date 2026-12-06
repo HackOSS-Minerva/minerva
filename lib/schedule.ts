@@ -1,7 +1,6 @@
 import { z } from "zod";
 import type { GoogleEvent, IncompleteScheduleEvent, MissingScheduleField } from "@/types/calendar";
 
-/** A single entry of a day-grouped event selector. */
 export interface ScheduleEventOption {
   value: string;
   label: string;
@@ -14,19 +13,15 @@ export interface EventScheduleDisplay {
   timeZone: string;
 }
 
-/** Fallback when a calendar event has no explicit time zone (tenants are UCR). */
 export const FALLBACK_EVENT_TIME_ZONE = "America/Los_Angeles";
-/** Calendar refetch cadence, shared by the server fetch + client query. */
 export const SCHEDULE_STALE_MS = 1000 * 60 * 5;
 export const SCHEDULE_REVALIDATE_SECONDS = 300;
 export const SCHEDULE_RETRY_COUNT = 2;
 
-/** Single builder for the Google Calendar list URL used server + client side. */
 export const buildScheduleUrl = (calendarId: string, apiKey: string): string => {
   return `https://www.googleapis.com/calendar/v3/calendars/${calendarId}/events?key=${apiKey}&singleEvents=true&orderBy=startTime`;
 };
 
-/** Weekday label in the event's own time zone (defaults to Pacific if absent). */
 export const getDayOfWeek = (dateTime?: string, timeZone?: string): string => {
   if (!dateTime) return "N/A";
   try {
@@ -44,7 +39,6 @@ export const getDayOfWeek = (dateTime?: string, timeZone?: string): string => {
   }
 };
 
-/** Formats an event's date, time range, and timezone for schedule displays. */
 export const formatEventSchedule = (event: GoogleEvent): EventScheduleDisplay => {
   const isAllDay = !event.start.dateTime && Boolean(event.start.date);
   const candidateTimeZone = event.start.timeZone ?? event.end.timeZone ?? FALLBACK_EVENT_TIME_ZONE;
@@ -101,7 +95,6 @@ export const formatEventSchedule = (event: GoogleEvent): EventScheduleDisplay =>
   };
 };
 
-/** Group events into `[dayLabel, options]` for grouped `<Select>`, API order kept. */
 export const groupEventsByDay = (
   events: readonly GoogleEvent[],
 ): [string, ScheduleEventOption[]][] => {
@@ -124,10 +117,6 @@ export const groupEventsByDay = (
   return Array.from(groups.entries());
 };
 
-/**
- * Zod schema defining the required completeness criteria for a Google Calendar event.
- * Custom error messages are configured directly in the schema.
- */
 const requiredField = (label: string) =>
   z
     .string({
@@ -179,10 +168,6 @@ export const scheduleEventSchema = z.object({
   start: scheduleEventStartSchema,
 });
 
-/**
- * Validates a Google Calendar event against `scheduleEventSchema`.
- * Returns an array of any missing field names (Title, Description, Date, Time, Location).
- */
 export const checkEventCompleteness = (event: GoogleEvent): MissingScheduleField[] => {
   const result = scheduleEventSchema.safeParse(event);
   if (result.success) {

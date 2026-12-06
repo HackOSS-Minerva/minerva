@@ -1,6 +1,3 @@
-/** Server-safe form registry (no React, no Convex hooks). Imported by both
- * server shells (`Wrapper`) and the client `useFields()` island. */
-
 import * as participant from "@/components/forms/fields/participant";
 import * as judge from "@/components/forms/fields/judge";
 import * as speaker from "@/components/forms/fields/speaker";
@@ -21,13 +18,10 @@ export const FIELDS = {
   volunteer,
 } as const;
 
-/** Validated form values for each registration form, keyed by route slug. */
 export type FormValuesMap = {
   [S in FormSlug]: z.infer<(typeof FIELDS)[S]["schema"]>;
 };
 
-/** Union of validated values across the registration forms; each switch branch
- * narrows to its slug's zod schema. */
 export type FormValues = FormValuesMap[FormSlug];
 
 export const FORM_MUTATIONS = {
@@ -42,7 +36,6 @@ export const isFormSlug = (slug: string): slug is FormSlug => {
   return slug in FIELDS;
 };
 
-/** Pure server-safe lookup: form def + header for a slug. */
 export const getFormDef = (slug: FormSlug, tenant: TenantSlug) => {
   const { headers } = getTenant(tenant);
   return {

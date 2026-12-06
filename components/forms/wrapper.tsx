@@ -13,10 +13,6 @@ interface WrapperProps {
   userStatus?: "ACCEPTANCE" | "PENDING" | "REJECTION" | null;
 }
 
-// `Fields` stays a client island — it self-resolves
-// its form def via `useFields()` (useParams + mutations) and renders both the
-// fields and the reactive submit footer (disabled + spinner while submitting).
-// `Header` additionally accepts server-resolved props so it can SSR first.
 const Wrapper = ({ form, tenant, userStatus }: WrapperProps) => {
   const {
     config: { logo, email: tenantEmail },
@@ -25,8 +21,7 @@ const Wrapper = ({ form, tenant, userStatus }: WrapperProps) => {
   if (!isFormSlug(form)) notFound();
   const slug: FormSlug = form;
 
-  // Map database status to EmailType for the Status component.
-  // Database uses "PENDING", Status component expects "CONFIRMATION".
+  // The status UI uses "CONFIRMATION" for a pending application.
   const statusForUI = userStatus === "PENDING" ? "CONFIRMATION" : userStatus;
 
   return (

@@ -7,15 +7,11 @@ import { api } from "@/convex/_generated/api";
 import { BYPASS_AUTH_IN_DEV } from "@/lib/dev-bypass";
 import type { TenantSlug } from "@/hooks/get-tenant";
 
-// Server-side gate matching the navbar lock: only signed-in ACCEPTANCE-status
-// participants may view pages behind the locked `Resources` / `Participate`
-// dropdowns. `redirectPath` is the absolute path (e.g. `/${tenant}/live/...`)
-// used for the post-sign-in redirect.
+// Enforce the participant lock server-side; navbar visibility is not access control.
 export const guardParticipantPage = async (
   tenant: TenantSlug,
   redirectPath: string,
 ): Promise<React.ReactNode | null> => {
-  // Unlocked in dev so local development never needs sign-in.
   if (BYPASS_AUTH_IN_DEV) {
     return null;
   }
@@ -40,8 +36,6 @@ interface ParticipantLockedProps {
   tenant: TenantSlug;
 }
 
-// Signed-in but not an accepted participant: locked state with
-// status-specific messaging instead of the page content.
 export const ParticipantLocked = ({ status, tenant }: ParticipantLockedProps) => {
   const message =
     status === "PENDING"

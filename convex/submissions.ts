@@ -1,7 +1,7 @@
 import { query, mutation } from "./_generated/server";
 import { convexError } from "./app_error";
 import { v } from "convex/values";
-import { authComponent } from "./auth";
+import { authComponent, requireAdmin } from "./auth";
 import {
   getSubmissionTeam,
   MAX_LINKS_PER_TYPE,
@@ -11,7 +11,25 @@ import {
 
 export const get = query({
   args: { tenant: v.string() },
-  handler: (ctx, { tenant }) => {
+  handler: async (ctx, { tenant }) => {
+    const user = await authComponent.safeGetAuthUser(ctx);
+    if (!user) throw convexError("UNAUTHORIZED");
+
+    const [superadmin, judge] = await Promise.all([
+      ctx.db
+        .query("superadmins")
+        .withIndex("by_tenant_user", (q) => q.eq("tenant", tenant).eq("userId", user._id))
+        .first(),
+      ctx.db
+        .query("judges")
+        .withIndex("by_tenant_user", (q) => q.eq("tenant", tenant).eq("userId", user._id))
+        .first(),
+    ]);
+
+    if (superadmin?.status !== "ACCEPTANCE" && judge?.status !== "ACCEPTANCE") {
+      throw convexError("FORBIDDEN", "Organizer or judge access is required");
+    }
+
     return ctx.db
       .query("submissions")
       .filter((q) => q.eq(q.field("tenant"), tenant))
@@ -216,6 +234,9 @@ export const update = mutation({
 export const remove = mutation({
   args: { id: v.id("submissions") },
   handler: async (ctx, { id }) => {
+    const submission = await ctx.db.get("submissions", id);
+    if (!submission) throw convexError("NOT_FOUND");
+    await requireAdmin(ctx, submission.tenant);
     await ctx.db.delete(id);
     return { success: true };
   },
@@ -224,6 +245,13 @@ export const remove = mutation({
 export const deleteMany = mutation({
   args: { ids: v.array(v.id("submissions")) },
   handler: async (ctx, { ids }) => {
+    const tenants = new Set<string>();
+    for (const id of ids) {
+      const submission = await ctx.db.get("submissions", id);
+      if (!submission) throw convexError("NOT_FOUND");
+      tenants.add(submission.tenant);
+    }
+    for (const tenant of tenants) await requireAdmin(ctx, tenant);
     for (const id of ids) {
       await ctx.db.delete(id);
     }

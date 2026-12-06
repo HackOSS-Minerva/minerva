@@ -4,13 +4,11 @@ import { Checkbox } from "@/components/ui/checkbox";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useIsMobile } from "@/hooks/use-mobile";
 
-/** Drawer direction shared by every dashboard profile viewer. */
 export const useDrawerDirection = () => {
   const isMobile = useIsMobile();
   return isMobile ? "bottom" : "right";
 };
 
-/** Shared row-selection column used by every dashboard table. */
 export const selectColumn = <T,>(): ColumnDef<T> => {
   return {
     id: "select",

@@ -7,8 +7,6 @@ interface HeaderProps {
   tenant: TenantSlug;
 }
 
-// Server Component: the per-form `Header` MDX is static content resolved via
-// the pure `getFormDef()` lookup — no `useFields()` (useParams) needed.
 const Header = ({ form, tenant }: HeaderProps) => {
   const {
     metadata: { Header: FormHeader },

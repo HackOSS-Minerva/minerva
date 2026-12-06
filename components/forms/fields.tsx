@@ -13,8 +13,6 @@ import { useTriggerConfetti } from "@/components/confetti/confetti-overlay";
 import type { TenantSlug } from "@/hooks/get-tenant";
 import type { FormSlug } from "@/lib/form-defs";
 
-/** Seeds the form's identity fields from the session's `name` + `email`,
- * splitting the name into first token / rest so multi-word last names survive. */
 const useSessionIdentity = () => {
   const { data: session } = authClient.useSession();
   const user = session?.user;
@@ -24,8 +22,6 @@ const useSessionIdentity = () => {
     const fullName = user?.name?.trim() ?? "";
     const parts = fullName ? fullName.split(/\s+/) : [];
     const firstname = parts.length > 0 ? parts[0] : "";
-    // Everything after the first token becomes the last name so multi-word
-    // last names are preserved (e.g. "Anna Marie Lopez" -> "Anna" / "Marie Lopez").
     const lastname = parts.length > 1 ? parts.slice(1).join(" ") : "";
     return { firstname, lastname, email };
   }, [user?.name, user?.email]);
@@ -47,8 +43,6 @@ const Fields = () => {
 
   const identity = useSessionIdentity();
 
-  // Seed defaults with the signed-in user's identity so the name/email fields
-  // are pre-populated when the session is available at mount.
   const initialValues = useMemo(() => {
     if (!identity.firstname && !identity.lastname && !identity.email) {
       return defaultValues;
@@ -64,22 +58,18 @@ const Fields = () => {
   const formInstance = useForm({
     defaultValues: initialValues,
     validators: {
-      // Async slot: the participant schema's async `school` refine returns a Promise, which the sync slot rejects.
       onSubmitAsync: schema,
     },
     onSubmit: async ({ value }) => {
       toast.success(`Thank you for applying. We will send you an application update shortly!`);
       triggerConfetti();
-      // Schema validator already narrowed `value`; the cast bridges TanStack's placeholder types.
       await onSubmit(value as FormValues);
-      // Re-render the server component so the pending status screen replaces the form.
+      // Refresh server-rendered status after submission.
       router.push(`/${tenant}/forms/${slug}`);
     },
   });
 
-  // `useForm` only reads `defaultValues` at mount, so when the session resolves
-  // later (the common case) apply the identity via `reset` — at most once, and
-  // only while the identity fields are still empty.
+  // Apply the session identity after mount without overwriting user edits.
   const didPrefill = useRef(false);
   useEffect(() => {
     if (didPrefill.current) return;
@@ -92,7 +82,6 @@ const Fields = () => {
       formInstance.reset(initialValues);
       didPrefill.current = true;
     }
-    // Deps intentionally exclude `formInstance` (stable) and `initialValues`.
   }, [identity]);
 
   return (

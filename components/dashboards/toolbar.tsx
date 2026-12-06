@@ -71,7 +71,6 @@ const buildFilterOptions = (slug: string): FilterOption[] => {
     }),
   );
 
-  // Only attendance dashboards expose the role field.
   roles.forEach((r) =>
     options.push({
       value: `role:${r}`,

@@ -15,15 +15,11 @@ interface FormProps {
 const Form = async ({ params }: FormProps) => {
   const { tenant, form } = await params;
 
-  // Every registration form requires a signed-in user, no role/status check.
-  // Secure check; the proxy only does an optimistic cookie redirect.
   const { authenticated } = await fetchAuthQuery(api.auth.getAuthStatus, {});
   if (!authenticated) {
     redirect(`/${tenant}/sign-in?redirect=/${tenant}/forms/${form}`);
   }
 
-  // If the user is signed in, check their existing status for this form.
-  // This prevents users from applying twice and shows status-specific UI.
   const authUser = await fetchAuthQuery(api.auth.getCurrentUser, {});
   const userId = authUser?._id;
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useCallback } from "react";
-import { useQuery, useMutation } from "convex/react";
+import { useQuery, useMutation, useConvexAuth } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import type { TenantSlug } from "@/hooks/get-tenant";
@@ -97,9 +97,13 @@ export const formatStatus = (status?: string): string => {
 };
 
 export const useAssignments = (tenant: TenantSlug) => {
-  const rawSubmissions = useQuery(api.submissions.get, { tenant });
-  const rawJudges = useQuery(api.judges.get, { tenant });
-  const rawAssignments = useQuery(api.assignments.getByTenant, { tenant });
+  const { isAuthenticated } = useConvexAuth();
+  const rawSubmissions = useQuery(api.submissions.get, isAuthenticated ? { tenant } : "skip");
+  const rawJudges = useQuery(api.judges.get, isAuthenticated ? { tenant } : "skip");
+  const rawAssignments = useQuery(
+    api.assignments.getByTenant,
+    isAuthenticated ? { tenant } : "skip",
+  );
   const setAssignmentsMut = useMutation(api.assignments.setAssignments);
 
   const [isSaving, setIsSaving] = useState(false);

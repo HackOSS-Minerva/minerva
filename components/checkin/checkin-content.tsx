@@ -25,7 +25,6 @@ import { groupEventsByDay } from "@/lib/schedule";
 import { parseCheckinQr, type CheckinQrPayload } from "@/lib/checkin";
 import { getTenant, type TenantSlug } from "@/hooks/get-tenant";
 
-/** How long the success toast + QR preview stay on screen after a scan. */
 const SCAN_RESULT_RESET_MS = 3000;
 
 const CheckinContent = () => {
@@ -122,8 +121,7 @@ const CheckinContent = () => {
   );
 
   const onDecodeError = useCallback(() => {
-    // Decode errors are expected during normal scanning (frames without a code)
-    // We don't need to show these to the user
+    // Scans without a code are expected between valid frames.
   }, []);
 
   const onError = useCallback((err: unknown) => {

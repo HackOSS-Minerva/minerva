@@ -21,11 +21,6 @@ const payloadSchema = z.object({
 });
 
 export const POST = withFetchHandler("email-send", async (request) => {
-  const { authenticated } = await fetchAuthQuery(api.auth.getAuthStatus, {});
-  if (!authenticated) {
-    throw new AppError("UNAUTHORIZED");
-  }
-
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     throw new AppError("EMAIL_CONFIG_ERROR");
@@ -47,6 +42,18 @@ export const POST = withFetchHandler("email-send", async (request) => {
   }
 
   const { type, role, tenant, user, idempotencyKey } = parsed.data;
+  const authUser = await fetchAuthQuery(api.auth.getCurrentUser, {});
+  if (!authUser) throw new AppError("UNAUTHORIZED");
+
+  if (type === "CONFIRMATION") {
+    if (authUser.email?.trim().toLowerCase() !== user.email.trim().toLowerCase()) {
+      throw new AppError("FORBIDDEN");
+    }
+  } else {
+    const access = await fetchAuthQuery(api.auth.getAdminAccess, { tenant });
+    if (!access.authorized) throw new AppError("FORBIDDEN");
+  }
+
   const { config: tenantConfig } = getTenant(tenant);
 
   const name = `${user.firstname} ${user.lastname}`.trim();

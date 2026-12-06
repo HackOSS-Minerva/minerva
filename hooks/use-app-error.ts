@@ -4,7 +4,6 @@ import { toast } from "sonner";
 import { AppError, getUserMessage, toErrorCode } from "@/lib/app-error";
 import { isConvexErrorCode } from "@/convex/app_error";
 
-/** Extract a unified ErrorCode from fetch AppErrors or Convex throws. */
 export const resolveAppErrorCode = (error: unknown): string => {
   if (error instanceof AppError) return error.code;
   if (error instanceof Error) {

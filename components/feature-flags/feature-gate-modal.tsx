@@ -10,8 +10,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { RiToolsLine, RiLockLine } from "@remixicon/react";
 
-// Blocking modal for gated content: "disabled" (page feature flag, see
-// `lib/feature-flags.ts`).
 export type FeatureGateReason = "disabled";
 
 const COPY: Record<

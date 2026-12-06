@@ -13,8 +13,6 @@ import { RiSearchLine, RiExternalLinkLine, RiCloseLine } from "@remixicon/react"
 const ALL = "All";
 const MAX_VISIBLE_TAGS = 3;
 
-// Up to two initials for the logo fallback tile; single-word names use the first
-// two characters ("Cline" -> "CL") so the tile is never a lone letter.
 import { getInitials as initialsOf } from "@/lib/localization";
 import Link from "next/link";
 
@@ -62,7 +60,6 @@ export const DevToolsContent = () => {
     });
   }, [search, activeCategory]);
 
-  // Bucket by category so results stay grouped even while searching.
   const grouped = useMemo(
     () =>
       devToolCategories

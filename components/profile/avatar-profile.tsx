@@ -22,7 +22,6 @@ export const AvatarProfile = () => {
   const { domain } = config;
   const { data: session } = authClient.useSession();
 
-  // Display-only while the session loads; check-in QRs never use these.
   const name = session?.user?.name ?? PLACEHOLDER_DISPLAY_NAME;
   const email = session?.user?.email ?? PLACEHOLDER_DISPLAY_EMAIL;
   const initials = getInitials(name);

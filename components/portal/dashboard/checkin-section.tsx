@@ -7,8 +7,7 @@ interface CheckinSectionProps {
   compact?: boolean;
 }
 
-// Server Component: static card + copy; the QR is built from the server
-// session props so no hardcoded guest identity can ever leak into a code.
+// Build the QR from server-session identity, never placeholder values.
 export const CheckinSection = ({ user, compact = false }: CheckinSectionProps) => {
   const qrValue = user ? buildCheckinQrPayload(user) : null;
 

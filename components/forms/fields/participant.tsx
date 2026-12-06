@@ -25,8 +25,7 @@ import {
   termsSchema,
 } from "./shared";
 
-// The ~2k-entry school list ships as a separate chunk, fetched on mount by the
-// select and again (cached) by the async zod refine below.
+// Keep the large school list out of the initial bundle.
 const loadSchools = async (): Promise<readonly string[]> => {
   const { default: schools } = await import("@/data/schools.json");
   return schools;

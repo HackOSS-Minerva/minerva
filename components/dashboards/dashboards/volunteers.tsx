@@ -36,8 +36,6 @@ export const csvFields = [
   "status",
   "discord",
   "availabilities",
-  "privacy_policy_consent",
-  "code_of_conduct_consent",
 ];
 
 const getAvailabilityIcon = (availability: string) => {

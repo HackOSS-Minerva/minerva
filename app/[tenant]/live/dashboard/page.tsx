@@ -17,20 +17,15 @@ interface DashboardRouteProps {
 const DashboardRoute = async ({ params, searchParams }: DashboardRouteProps) => {
   const [{ tenant }, query] = await Promise.all([params, searchParams]);
 
-  // Fetch the participant's application status so the dashboard can show their
-  // registration state (not registered / pending / accepted / rejected).
   const access = await fetchAuthQuery(api.auth.getParticipantAccess, {
     tenant,
   });
   const participantStatus = getDevStatusOverride(query.devParticipantStatus, access.status);
 
-  // Display name for the greeting; avoids a client-side `useSession()` hook.
   const authUser = await fetchAuthQuery(api.auth.getCurrentUser, {});
   const userName = authUser?.name ?? undefined;
 
-  // SSR the calendar server-side (cached 5 min); the client island uses it
-  // as React Query `initialData`, so first paint has no client waterfall.
-  // A calendar outage must not take down the whole dashboard.
+  // Schedule is optional; an outage should not break dashboard rendering.
   const schedule = await fetchScheduleServer(tenant).catch(() => null);
 
   return (

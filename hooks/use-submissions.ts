@@ -91,7 +91,7 @@ export const useSubmissions = ({ tenant }: UseSubmissionsOptions) => {
       onSubmit: submissionSchema,
     },
     onSubmit: async ({ value }) => {
-      // Cross-field validation: at least one link across github/figma/canva
+      // Require at least one link across GitHub, Figma, or Canva.
       const cleanGithub = value.github.filter((l) => l.trim() !== "");
       const cleanFigma = value.figma.filter((l) => l.trim() !== "");
       const cleanCanva = value.canva.filter((l) => l.trim() !== "");

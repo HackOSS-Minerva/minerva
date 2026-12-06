@@ -11,9 +11,7 @@ import type { TenantPageProps } from "@/types/layouts";
 import type { TenantSlug } from "@/hooks/get-tenant";
 import { tenantConfigs } from "@/tenants/generated";
 
-// Split out so it can be wrapped in `<Suspense>`, which Next.js requires for
-// components calling `useSearchParams()` — without it the page de-optimizes and
-// the sign-in button's onClick can fail to attach.
+// Next.js requires a Suspense boundary for `useSearchParams()`.
 const SignInContent = ({ tenant }: { tenant: TenantSlug }) => {
   const router = useRouter();
   const searchParams = useSearchParams();

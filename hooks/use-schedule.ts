@@ -38,8 +38,7 @@ export const useSchedule = (initialData?: CalendarResponse) => {
     queryKey: ["schedule", tenant],
     queryFn: fetchEvents,
     enabled: Boolean(config),
-    // SSR'd payload from the server page: first paint without a waterfall,
-    // then React Query revalidates in the background.
+    // Seed from SSR data, then revalidate in the background.
     initialData,
     staleTime: SCHEDULE_STALE_MS, // 5 minutes
     retry: SCHEDULE_RETRY_COUNT,

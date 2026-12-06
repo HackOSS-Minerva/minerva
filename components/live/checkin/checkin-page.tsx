@@ -25,8 +25,7 @@ export const CheckinPage = ({
   const { data: session, isPending } = authClient.useSession();
   const user = session?.user;
 
-  // Real identity only: until the session resolves (and when signed out) we
-  // show a loading/prompt state instead of ever rendering a placeholder QR.
+  // Never render a placeholder check-in QR.
   const qrValue = user
     ? buildCheckinQrPayload({
         id: user.id,

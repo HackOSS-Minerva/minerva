@@ -8,9 +8,6 @@ interface AdminShellProps {
   children: ReactNode;
 }
 
-// Shared chrome + content spacing for every /admin page: the single source of
-// truth for admin padding. Pages and inner content must not add their own
-// horizontal/vertical page wrappers (causes double- or zero-padding).
 export const AdminShell = ({ title, children }: AdminShellProps) => {
   return (
     <SidebarProvider

@@ -120,8 +120,7 @@ const executeSubmissionVetting = async (
 
     return { ...githubResult, storedVetted };
   } catch (error) {
-    // Vetting swallows failures by design (marks the run "failed"), so log
-    // here — nothing is thrown for the client-side handler to log.
+    // This action returns failed vetting results, so log errors here.
     console.error(
       JSON.stringify({
         ts: new Date().toISOString(),
@@ -155,8 +154,7 @@ const executeSubmissionVetting = async (
   }
 };
 
-// v1 trust boundary: the organizer-authorized UI supplies tenant dates from
-// useTenant; Convex validates shape but does not duplicate tenant config.
+// Tenant dates come from the organizer UI; validate their shape here.
 export const runSubmissionVetting = action({
   args: {
     submissionId: v.id("submissions"),

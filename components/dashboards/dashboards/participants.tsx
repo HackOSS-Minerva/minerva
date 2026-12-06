@@ -47,8 +47,6 @@ export const csvFields = [
   "grade",
   "mlh_marketing",
   "resume",
-  "privacy_policy_consent",
-  "code_of_conduct_consent",
 ];
 
 const sections: MemberSectionConfig[] = [

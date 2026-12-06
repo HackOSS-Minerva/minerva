@@ -27,6 +27,7 @@ import { useParams } from "next/navigation";
 import { useAssignments, generateAssignments, getJudgeName } from "@/hooks/use-assignments";
 import type { ViewMode } from "@/hooks/use-assignments";
 import type { TenantSlug } from "@/hooks/get-tenant";
+import { EmptyState, LoadingState } from "@/components/ui/page-state";
 
 const AssignmentsContent = () => {
   const params = useParams<{ tenant: TenantSlug }>();
@@ -94,11 +95,7 @@ const AssignmentsContent = () => {
   };
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-24">
-        <p className="text-muted-foreground">Loading...</p>
-      </div>
-    );
+    return <LoadingState label="Loading assignments..." />;
   }
 
   return (
@@ -171,23 +168,17 @@ const AssignmentsContent = () => {
       </div>
 
       {judges.length === 0 && (
-        <div className="flex flex-col items-center justify-center py-24 text-center">
-          <RiUser2Line className="mb-4 h-12 w-12 text-muted-foreground/40" />
-          <h3 className="text-lg font-semibold text-muted-foreground">No judges found</h3>
-          <p className="mt-1 text-sm text-muted-foreground/60">
-            Register judges before creating assignments.
-          </p>
-        </div>
+        <EmptyState
+          title="No judges found"
+          description="Register judges before creating assignments."
+        />
       )}
 
       {judges.length > 0 && submissions.length === 0 && (
-        <div className="flex flex-col items-center justify-center py-24 text-center">
-          <RiUser2Line className="mb-4 h-12 w-12 text-muted-foreground/40" />
-          <h3 className="text-lg font-semibold text-muted-foreground">No submissions found</h3>
-          <p className="mt-1 text-sm text-muted-foreground/60">
-            Teams must submit projects before creating assignments.
-          </p>
-        </div>
+        <EmptyState
+          title="No submissions found"
+          description="Teams must submit projects before creating assignments."
+        />
       )}
 
       {!hasAssignments && judges.length > 0 && submissions.length > 0 && (

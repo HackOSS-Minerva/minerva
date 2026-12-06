@@ -11,8 +11,6 @@ interface SubmitRouteProps {
 const SubmitRoute = async ({ params }: SubmitRouteProps) => {
   const { tenant } = await params;
 
-  // Secure check (the proxy only does an optimistic cookie redirect): requires
-  // a signed-in accepted participant. Unlocked in dev.
   const locked = await guardParticipantPage(tenant, `/${tenant}/live/submit`);
   if (locked) {
     return locked;

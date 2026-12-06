@@ -35,9 +35,6 @@ export interface PortalNavProps {
   registerHref: string;
 }
 
-// Server Component shell: resolves tenant config + feature flags on the
-// server and renders the logo. Active-link highlighting and the Radix
-// dropdown interaction live in the `PortalNavItems` client island.
 export const PortalNav = ({
   tenant,
   portal,
@@ -51,8 +48,6 @@ export const PortalNav = ({
   const logo = config?.logo.src;
   const portalLabel = portal === "live" ? "Hacker" : "Judge";
 
-  // Flags are compile-time constants (see `lib/feature-flags.ts`), so
-  // filtering here is hydration-safe and identical on server + client.
   const visibleNavItems = navItems.filter(
     (item) => !item.featureFlagKey || getFeatureFlag(item.featureFlagKey),
   );

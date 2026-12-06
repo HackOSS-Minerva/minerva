@@ -3,7 +3,6 @@ import { AppError } from "@/lib/app-error";
 import type { TenantSlug } from "@/hooks/get-tenant";
 import type { UserRole } from "@/data/information";
 
-// Shared PostHog host constant (used by both client SDK and server API queries)
 export const POSTHOG_HOST = "https://us.posthog.com";
 
 export type AnalyticsRole = UserRole;
@@ -77,7 +76,6 @@ export type AnalyticsData = {
   };
 };
 
-/** Scalar values a HogQL query can return in a result row. */
 type HogQLScalar = string | number | boolean | null;
 
 type HogQLResponse = {

@@ -9,9 +9,7 @@ interface SignOutButtonProps {
   className?: string;
 }
 
-// Client-side sign-out: the server admin layout can't call `authClient.signOut()`
-// directly. Clears the session and routes to `redirectTo` so a different
-// Google account can be used.
+// Clear the session before redirecting so another Google account can sign in.
 export const SignOutButton = ({ redirectTo, className }: SignOutButtonProps) => {
   const router = useRouter();
 

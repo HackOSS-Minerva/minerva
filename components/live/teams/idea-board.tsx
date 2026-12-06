@@ -45,8 +45,6 @@ export const IdeaBoard = ({ tenant }: IdeaBoardProps) => {
       tenant,
       title: title.trim(),
       description: description.trim(),
-      authorid: "",
-      author: "Anonymous",
       skills: selectedRolesInput,
     });
     setTitle("");

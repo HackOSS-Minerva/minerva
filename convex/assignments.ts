@@ -1,10 +1,12 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
-import { authComponent } from "./auth";
+import { authComponent, requireAdmin } from "./auth";
+import { convexError } from "./app_error";
 
 export const getByTenant = query({
   args: { tenant: v.string() },
-  handler: (ctx, { tenant }) => {
+  handler: async (ctx, { tenant }) => {
+    await requireAdmin(ctx, tenant);
     return ctx.db
       .query("assignments")
       .withIndex("by_tenant", (q) => q.eq("tenant", tenant))
@@ -26,6 +28,7 @@ export const setAssignments = mutation({
     ),
   },
   handler: async (ctx, { tenant, assignments }) => {
+    await requireAdmin(ctx, tenant);
     const existing = await ctx.db
       .query("assignments")
       .withIndex("by_tenant", (q) => q.eq("tenant", tenant))
@@ -100,6 +103,9 @@ export const getMyTableNumber = query({
 export const remove = mutation({
   args: { id: v.id("assignments") },
   handler: async (ctx, { id }) => {
+    const assignment = await ctx.db.get("assignments", id);
+    if (!assignment) throw convexError("NOT_FOUND");
+    await requireAdmin(ctx, assignment.tenant);
     await ctx.db.delete(id);
     return { success: true };
   },

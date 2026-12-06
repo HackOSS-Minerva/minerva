@@ -39,8 +39,6 @@ export const csvFields = [
   "title",
   "organization",
   "picture",
-  "privacy_policy_consent",
-  "code_of_conduct_consent",
 ];
 
 const sections: MemberSectionConfig[] = [

@@ -1,39 +1,31 @@
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { StatusBadge, type StatusTone } from "@/components/ui/status-badge";
 import Link from "next/link";
 
 export type ApplicationStatus = "ACCEPTANCE" | "PENDING" | "REJECTION" | null;
 
 interface ApplicationStatusBadgeProps {
   status: ApplicationStatus;
-  /** Display name passed from the server session (avoids a client session hook). */
   userName?: string;
-  /** Link used by the "Apply" button shown only when status is null. */
   applyHref?: string;
-  /** Label for the apply button, e.g. "Apply to be a Judge". */
   applyLabel?: string;
 }
 
-const STATUS_CONFIG: Record<
-  NonNullable<ApplicationStatus>,
-  { label: string; className: string }
-> = {
+const STATUS_CONFIG: Record<NonNullable<ApplicationStatus>, { label: string; tone: StatusTone }> = {
   ACCEPTANCE: {
     label: "Accepted",
-    className: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30",
+    tone: "success",
   },
   PENDING: {
     label: "Pending",
-    className: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30",
+    tone: "warning",
   },
   REJECTION: {
     label: "Rejected",
-    className: "bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/30",
+    tone: "danger",
   },
 };
 
-// Server Component: badge config is pure. The greeting name comes from the
-// server page's `fetchAuthQuery(getCurrentUser)` instead of `useSession()`.
 export const ApplicationStatusBadge = ({
   status,
   userName,
@@ -55,9 +47,7 @@ export const ApplicationStatusBadge = ({
             </Button>
           )
         ) : (
-          <Badge variant="outline" className={`font-semibold ${config?.className ?? ""}`}>
-            {config?.label}
-          </Badge>
+          <StatusBadge tone={config?.tone ?? "neutral"}>{config?.label}</StatusBadge>
         )}
       </div>
     </div>

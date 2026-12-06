@@ -80,9 +80,8 @@ export interface GithubSubmissionVettingInput {
 export interface GithubSubmissionVettingResult {
   success: boolean;
   result: AutomatedVettingResult;
-  /** Coded upstream failure (e.g. RATE_LIMITED). Display via getUserMessage. */
   errorCode?: "RATE_LIMITED" | "UPSTREAM_UNAVAILABLE";
-  /** Raw upstream detail for logging only — never render directly. */
+  /** For logs only; never render upstream details directly. */
   errorDetails?: string;
   findings: VettingFinding[];
   repos: GithubRepoSnapshot[];

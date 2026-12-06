@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { useQuery, useMutation } from "convex/react";
+import { useQuery, useMutation, useConvexAuth } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Doc } from "@/convex/_generated/dataModel";
 import { getTenant, type TenantSlug } from "./get-tenant";
@@ -27,7 +27,6 @@ type DashboardSlug =
   | "feedback"
   | "submissions";
 
-/** Dashboard column/csv modules, keyed by route slug. */
 type DashboardModules = {
   participants: typeof participants;
   judges: typeof judges;
@@ -39,7 +38,6 @@ type DashboardModules = {
   submissions: typeof submissions;
 };
 
-/** Row shape returned by each dashboard's Convex query, keyed by route slug. */
 type DashboardRowMap = {
   participants: Doc<"participants">;
   judges: Doc<"judges">;
@@ -51,9 +49,7 @@ type DashboardRowMap = {
   submissions: Doc<"submissions">;
 };
 
-// Correlated view of everything a dashboard table needs: the discriminant
-// (`slug`) ties row data, column module, and callbacks so consumers narrow
-// with a single `switch`.
+// `slug` correlates each dashboard's row, columns, and callbacks for narrowing.
 export type DashboardBundle = {
   [S in DashboardSlug]: {
     slug: S;
@@ -77,8 +73,6 @@ const DASHBOARDS: DashboardModules = {
   submissions,
 };
 
-// Convex mutations take branded `Id<Table>` args (plain strings at runtime),
-// but callbacks get row ids as strings. This is the single conversion point.
 const adaptMutationArgs = <TArgs extends object>(
   mutation: (args: never) => unknown,
 ): ((args: TArgs) => Promise<unknown>) => mutation as unknown as (args: TArgs) => Promise<unknown>;
@@ -108,14 +102,20 @@ export const useDashboard = (eventid?: string) => {
     tenant: TenantSlug;
   }>();
   const { config } = getTenant(tenant);
+  const { isAuthenticated } = useConvexAuth();
   const { runVettingMany } = useSubmissionVetting();
   const slug = dashboard;
   const tenantName = config.slug;
 
-  const data = useQuery(QUERIES[slug], {
-    tenant: tenantName,
-    ...(slug === "attendance" && eventid ? { eventid } : {}),
-  });
+  const data = useQuery(
+    QUERIES[slug],
+    isAuthenticated
+      ? {
+          tenant: tenantName,
+          ...(slug === "attendance" && eventid ? { eventid } : {}),
+        }
+      : "skip",
+  );
 
   const allDeleteMutations = {
     participants: useMutation(api.participants.remove),
@@ -215,8 +215,7 @@ export const useDashboard = (eventid?: string) => {
     return result;
   };
 
-  // Single correlation cast: the runtime `slug` picks the `DashboardBundle`
-  // member — a relationship TypeScript can't verify across dynamic key lookups.
+  // The runtime slug selects the matching bundle member.
   return {
     slug,
     dashboard: DASHBOARDS[slug],

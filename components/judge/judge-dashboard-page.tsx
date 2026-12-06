@@ -16,14 +16,10 @@ import { RiArrowRightLine, RiClipboardLine } from "@remixicon/react";
 interface JudgeDashboardPageProps {
   tenant: TenantSlug;
   judgeStatus: ApplicationStatus;
-  /** Display name from the server session. */
   userName?: string;
-  /** SSR'd calendar payload; forwarded as the schedule island's initialData. */
   initialSchedule?: CalendarResponse;
 }
 
-// Server Component shell: tenant config lookup is sync + server-safe.
-// Interactive children (countdown, QR, schedule filters) are client islands.
 export const JudgeDashboardPage = ({
   tenant,
   judgeStatus,

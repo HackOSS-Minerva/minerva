@@ -8,7 +8,6 @@ interface PackingChecklistProps {
   tenant: TenantSlug;
 }
 
-// Items must match the markdown list in packing-checklist.mdx
 const ITEMS = [
   "Laptop",
   "Charger",

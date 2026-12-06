@@ -10,13 +10,11 @@ export const formatShirtSize = (size: string): string => {
   return `(${size}) ${sizeMap[size] || size}`;
 };
 
-/** "PENDING" -> "Pending", "judge" -> "Judge". Guards empty strings. */
 export const toTitleCase = (str: string): string => {
   if (!str) return str;
   return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
 };
 
-/** "PENDING_REVIEW" -> "Pending Review". Used for status badges/labels. */
 export const toSpacedTitleCase = (str: string, delimiter = "_"): string => {
   if (!str) return str;
   return str
@@ -25,7 +23,6 @@ export const toSpacedTitleCase = (str: string, delimiter = "_"): string => {
     .join(" ");
 };
 
-/** Multi-word variant: "class announcement" -> "Class Announcement". */
 export const toWordsTitleCase = (str: string): string => {
   if (!str) return str;
   return str
@@ -36,7 +33,6 @@ export const toWordsTitleCase = (str: string): string => {
 
 const GUEST_INITIALS_FALLBACK = "GU";
 
-/** Up to two initials for avatar/logo fallbacks ("Anna Marie Lopez" -> "AM"). */
 export const getInitials = (name: string): string => {
   const parts = name.split(/\s+/).filter((part) => /^[a-z0-9]/i.test(part[0]));
   if (parts.length === 1) {

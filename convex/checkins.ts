@@ -23,8 +23,7 @@ export const getHackCredits = query({
       .withIndex("by_user_tenant_event", (q) => q.eq("userid", user._id).eq("tenant", tenant))
       .collect();
 
-    // Attendance is the source of truth, including historical attendance.
-    // Deduplicate legacy records so one activity never awards credits twice.
+    // Deduplicate historical records so an activity only awards credits once.
     const checkinCount = new Set(checkins.map((checkin) => checkin.eventid)).size;
     return {
       balance: checkinCount * tenantConfigs[tenant].hackCreditsPerCheckin,
@@ -46,8 +45,7 @@ export const checkin = mutation({
     const { userid, eventid, firstname, lastname, email, tenant } = args;
     await requireCheckinAdmin(ctx, tenant);
     if (!eventid.trim()) throw convexError("BAD_REQUEST", "Select an event before checking in");
-    // Look up by email so malformed/stale QR IDs never reach db.get(). Both
-    // identifiers must match the same real account before attendance is saved.
+    // Verify both identifiers against the account to reject stale or forged QR data.
     const attendee = await ctx.runQuery(components.betterAuth.adapter.findOne, {
       model: "user",
       where: [{ field: "email", value: email }],

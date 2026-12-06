@@ -40,8 +40,6 @@ export const csvFields = [
   "age",
   "grade",
   "team",
-  "privacy_policy_consent",
-  "code_of_conduct_consent",
 ];
 
 const sections: MemberSectionConfig[] = [

@@ -18,18 +18,13 @@ interface JudgeDashboardRouteProps {
 const JudgeDashboardRoute = async ({ params, searchParams }: JudgeDashboardRouteProps) => {
   const [{ tenant }, query] = await Promise.all([params, searchParams]);
 
-  // Judge access state: the dashboard shows the application status. This is the
-  // secure session check; the proxy only did an optimistic cookie redirect.
   const access = await fetchAuthQuery(api.auth.getJudgeAccess, { tenant });
   const judgeStatus: ApplicationStatus = getDevStatusOverride(query.devJudgeStatus, access.status);
 
-  // Display name for the greeting; avoids a client-side `useSession()` hook.
   const authUser = await fetchAuthQuery(api.auth.getCurrentUser, {});
   const userName = authUser?.name ?? undefined;
 
-  // SSR the calendar server-side (cached 5 min); the client island uses it
-  // as React Query `initialData`, so first paint has no client waterfall.
-  // A calendar outage must not take down the whole dashboard.
+  // Schedule is optional; an outage should not break dashboard rendering.
   const schedule = await fetchScheduleServer(tenant).catch(() => null);
 
   return (

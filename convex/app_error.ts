@@ -1,8 +1,6 @@
 import { ConvexError } from "convex/values";
 
-// Convex-side counterpart to `AppError`. Convex can't return a `Response`, so
-// coded failures throw `ConvexError({ code, message })`. Convention:
-// `throw convexError("NOT_FOUND")`, never `throw new Error("...")`.
+// Convex functions use coded errors because they cannot return HTTP responses.
 
 export const CONVEX_ERROR_MESSAGES = {
   BAD_REQUEST: "Invalid request.",

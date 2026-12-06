@@ -5,6 +5,7 @@ import { useSchedule } from "@/hooks/use-schedule";
 import type { CalendarResponse } from "@/types/calendar";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState, ErrorState, LoadingState } from "@/components/ui/page-state";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -13,13 +14,9 @@ import { RiTimeLine, RiSearchLine } from "@remixicon/react";
 import { FALLBACK_EVENT_TIME_ZONE } from "@/lib/schedule";
 
 interface ScheduleSectionProps {
-  /** SSR'd calendar payload from the server page — used as React Query
-   * `initialData` so first paint has no client fetch waterfall. */
   initialData?: CalendarResponse;
 }
 
-// Client island: search / day tabs / countdown need browser state. Data
-// itself is SSR'd by the page and passed as `initialData`.
 export const ScheduleSection = ({ initialData }: ScheduleSectionProps) => {
   const { data, isLoading, isError, error } = useSchedule(initialData);
   const [searchQuery, setSearchQuery] = useState("");
@@ -151,10 +148,10 @@ export const ScheduleSection = ({ initialData }: ScheduleSectionProps) => {
     return (
       <div>
         <h2 className="mb-4 text-lg font-semibold">Schedule</h2>
-        <div className="space-y-4">
+        <LoadingState label="Loading schedule..." className="min-h-32" />
+        <span className="sr-only">
           <Skeleton className="h-20 w-full" />
-          <Skeleton className="h-20 w-full" />
-        </div>
+        </span>
       </div>
     );
   }
@@ -163,9 +160,10 @@ export const ScheduleSection = ({ initialData }: ScheduleSectionProps) => {
     return (
       <div>
         <h2 className="mb-4 text-lg font-semibold">Schedule</h2>
-        <p className="text-sm text-destructive">
-          Failed to load schedule: {(error as Error)?.message ?? "Unknown error"}
-        </p>
+        <ErrorState
+          title="Failed to load schedule"
+          description={(error as Error)?.message ?? "Unknown error"}
+        />
       </div>
     );
   }
@@ -271,7 +269,7 @@ export const ScheduleSection = ({ initialData }: ScheduleSectionProps) => {
         )}
 
         {!filteredCurrent && !filteredNext && upcomingEvents.length === 0 && (
-          <p className="text-center text-sm text-muted-foreground">No upcoming events.</p>
+          <EmptyState title="No upcoming events" className="py-8" />
         )}
 
         {upcomingEvents.length > 0 && (

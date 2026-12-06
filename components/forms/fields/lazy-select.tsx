@@ -5,10 +5,7 @@ import type { AnyFieldApi } from "@tanstack/react-form";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
-/** Client body for `lazySelectField`: loads options on mount, then renders the
- * same select as `selectField`. Keeps big lists (schools) out of the initial
- * client bundle. Lives in its own `"use client"` file because `shared.tsx` is
- * imported through the server-side forms graph. */
+// Separate client module keeps large option lists out of the server form graph.
 export const LazySelectFieldBody = ({
   field,
   label,
@@ -28,7 +25,6 @@ export const LazySelectFieldBody = ({
     return () => {
       cancelled = true;
     };
-    // `loadOptions` is a stable module-level importer passed at field build.
   }, []);
 
   const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;

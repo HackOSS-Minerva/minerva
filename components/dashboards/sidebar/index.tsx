@@ -128,7 +128,6 @@ export const AppSidebar = ({ ...props }: React.ComponentProps<typeof Sidebar>) =
     config: { logo, domain },
   } = getTenant(tenant);
 
-  // Feature-flagged nav entries are hidden entirely when their flag is off.
   const enabled = {
     analytics: useFeatureFlag("analytics").isEnabled,
     assignments: useFeatureFlag("assignments").isEnabled,

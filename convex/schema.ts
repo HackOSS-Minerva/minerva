@@ -14,8 +14,7 @@ import {
   shirts as Shirts,
 } from "../data/information";
 import { countries as Countries } from "../data/countries";
-// JSON keeps the 2k-entry list out of the TS module graph; the cast restores
-// the non-empty tuple type `union()` needs. Runtime validation is unchanged.
+// Import schools from JSON to keep the large list out of the TypeScript module graph.
 import Schools from "../data/schools.json";
 import { statuses as Statuses } from "../data/status";
 
@@ -176,8 +175,13 @@ export default defineSchema({
     tenant: v.string(),
     timestamp: v.number(),
     vetted: v.union(v.literal("verified"), v.literal("needs_review"), v.literal("disqualified")),
-    // Keep this open for legacy values already stored in existing deployments.
-    vettingStatus: v.optional(v.string()),
+    vettingStatus: v.union(
+      v.literal("not_started"),
+      v.literal("queued"),
+      v.literal("running"),
+      v.literal("completed"),
+      v.literal("failed"),
+    ),
   }).index("by_tenant_submitter", ["tenant", "submitterEmail"]),
   assignments: defineTable({
     judgeId: v.id("judges"),

@@ -5,21 +5,16 @@ import { useCountdown } from "@/hooks/use-countdown";
 
 interface DeadlineBadgeProps {
   deadline: number;
-  /** SSR'd past-deadline state: used until the client countdown hydrates, so
-   * first paint matches the server and no `Date.now()` runs during render. */
   isPastDeadline: boolean;
 }
 
-// Client island: renders the live "Xh Ym remaining" / "Deadline Passed"
-// badge. The surrounding card + deadline text stay server-rendered.
 export const DeadlineBadge = ({
   deadline,
   isPastDeadline: ssrPastDeadline,
 }: DeadlineBadgeProps) => {
   const timeLeft = useCountdown(deadline);
 
-  // Before hydration `timeLeft` is null: fall back to the server value to
-  // avoid a hydration mismatch. Afterwards the ticking countdown is truth.
+  // Use the server value until hydration to avoid a mismatch.
   const isPastDeadline = timeLeft
     ? timeLeft.days <= 0 && timeLeft.hours <= 0 && timeLeft.minutes <= 0 && timeLeft.seconds <= 0
     : ssrPastDeadline;

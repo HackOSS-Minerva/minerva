@@ -2,9 +2,7 @@ import Compressor from "compressorjs";
 import { AppError } from "@/lib/app-error";
 
 export const MAX_IMAGE_FILE_SIZE = 800_000;
-/** Human label kept next to the byte limit so copy never drifts. */
 export const MAX_IMAGE_FILE_LABEL = "800KB";
-/** Default downscale for form uploads (resumes/pictures via `uploadFile`). */
 export const DEFAULT_COMPRESS_DIMENSION = 800;
 export const DEFAULT_COMPRESS_QUALITY = 0.8;
 

@@ -13,8 +13,7 @@ import type { Table } from "@tanstack/react-table";
 
 type DecisionStatus = Exclude<EmailType, "CONFIRMATION"> | "PENDING";
 
-// Row shape StatusActions needs. Only applicant dashboards render it, so person
-// fields exist at runtime, but the table is generic over every row type.
+// Applicant dashboards provide person fields, but the table accepts generic rows.
 export interface ApplicantRow {
   _id: string;
   userId?: string;

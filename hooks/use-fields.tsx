@@ -53,8 +53,7 @@ export const useFields = () => {
     const lastname = value.lastname;
     switch (slug) {
       case "volunteer": {
-        // The form validated `value` against this slug's schema before submit;
-        // narrow the union to this branch's value type.
+        // The form schema already narrows this branch's value.
         const v = value as FormValuesMap["volunteer"];
         const result = await add({
           tenant,
@@ -109,9 +108,7 @@ export const useFields = () => {
             country: v.country,
             school: v.school,
             grade: v.grade,
-            // The form schema names this consent field `mlh`; `mlh_marketing`
-            // has never existed on the value, so this stays `false` as before.
-            mlh_marketing: Boolean((value as { mlh_marketing?: unknown }).mlh_marketing),
+            mlh_marketing: v.mlh,
             dietrestriction: v.dietrestriction,
             resume: url || undefined,
           },

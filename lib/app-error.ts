@@ -1,9 +1,3 @@
-/**
- * Unified coded errors, the single source of truth. Shape: `{ error: { code,
- * message } }`. Throw `new AppError("CODE")`; wrap route handlers in
- * `withFetchHandler`; clients use `parseAppError` + `getUserMessage`.
- */
-
 export const REQUEST_ID_HEADER = "x-request-id";
 
 interface CatalogEntry {
@@ -158,7 +152,6 @@ export interface AppErrorOptions {
   cause?: unknown;
   requestId?: string;
 }
-/** Unified application error: `throw new AppError("BAD_REQUEST")`. */
 export class AppError extends Error {
   readonly code: ErrorCode;
   readonly status: number;
@@ -198,9 +191,7 @@ const randomRequestId = (): string => {
   try {
     const c = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
     if (c?.randomUUID) return c.randomUUID();
-  } catch {
-    // fall through
-  }
+  } catch {}
   return `req_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
 };
 
@@ -263,9 +254,7 @@ export const withFetchHandler =
       const response = await handler(request, { requestId });
       try {
         response.headers.set(REQUEST_ID_HEADER, requestId);
-      } catch {
-        // immutable headers - ignore
-      }
+      } catch {}
       return response;
     } catch (error) {
       logAppError({ route: routeName, error, requestId });
@@ -273,36 +262,32 @@ export const withFetchHandler =
     }
   };
 
-interface LegacyErrorBody {
-  error?: unknown;
-}
-
 export const parseAppError = async (
   response: Response,
   fallbackCode: ErrorCode = "INTERNAL",
 ): Promise<AppError> => {
   const requestId = response.headers.get(REQUEST_ID_HEADER) ?? undefined;
-  let body: LegacyErrorBody | null = null;
+  let body: unknown = null;
   try {
-    body = (await response.json()) as LegacyErrorBody;
+    body = await response.json();
   } catch {
     body = null;
   }
-  const raw = body?.error;
-  if (raw && typeof raw === "object") {
-    const { code } = raw as { code?: unknown };
+  if (body && typeof body === "object") {
+    const rawError = (body as { error?: unknown }).error;
+    if (!rawError || typeof rawError !== "object") {
+      return new AppError(fallbackCode, {
+        ...(requestId ? { requestId } : {}),
+        details: body,
+      });
+    }
+    const { code } = rawError as { code?: unknown };
     if (isErrorCode(code)) {
       return new AppError(code, {
         ...(requestId ? { requestId } : {}),
         details: body,
       });
     }
-  }
-  if (typeof raw === "string" && isErrorCode(raw)) {
-    return new AppError(raw, {
-      ...(requestId ? { requestId } : {}),
-      details: body,
-    });
   }
   const match = (Object.keys(ERROR_CATALOG) as ErrorCode[]).find(
     (c) => ERROR_CATALOG[c].status === response.status,

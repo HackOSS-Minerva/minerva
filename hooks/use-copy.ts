@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-/** "Copied!" reset delay shared by every copy-to-clipboard button. */
 export const COPY_RESET_MS = 2000;
 
 export const useCopyWithTimeout = (durationMs = COPY_RESET_MS) => {

@@ -14,13 +14,11 @@ import * as z from "zod";
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { compress } from "@/lib/compress";
 
-/** A form field definition consumed by `components/forms/fields.tsx`. */
 export type FieldDef = {
   name: string;
   children: (field: AnyFieldApi) => React.ReactNode;
 };
 
-/** Shared zod primitives. Every registration form validates these identically. */
 export const idSchema = z.optional(z.number());
 export const firstnameSchema = z
   .string()
@@ -49,7 +47,6 @@ export const dietrestrictionSchema = z.enum(
 export const termsSchema = z.literal(true, "You must accept the terms and conditions.");
 export const statusSchema = z.enum(statuses);
 
-/** True once a touched field has failed validation. */
 const isInvalidField = (field: AnyFieldApi) =>
   field.state.meta.isTouched && !field.state.meta.isValid;
 
@@ -63,7 +60,6 @@ const CharCounter = ({ value, max }: { value: string; max: number }) => (
   </span>
 );
 
-/** Text input; `maxLength` also enables the live character counter. */
 export const textField = ({
   name,
   label,
@@ -110,7 +106,6 @@ export const textField = ({
   };
 };
 
-/** Single-choice radio group over a fixed option list. */
 export const radioField = ({
   name,
   label,
@@ -152,7 +147,6 @@ export const radioField = ({
   };
 };
 
-/** Dropdown over a fixed option list, with a leading placeholder option. */
 export const selectField = ({
   name,
   label,
@@ -193,8 +187,6 @@ export const selectField = ({
   };
 };
 
-/** Same as {@link selectField} but loads its options on mount instead of
- * shipping them in the bundle. */
 export const lazySelectField = ({
   name,
   label,
@@ -212,7 +204,6 @@ export const lazySelectField = ({
   };
 };
 
-/** File picker that swaps to a removable chip once a file is chosen. */
 export const fileField = ({
   name,
   label,
@@ -288,15 +279,10 @@ export const fileField = ({
   };
 };
 
-/**
- * Terms-and-conditions acceptance checkbox with the required legal copy.
- *
- * `checkboxValueProp` preserves the pre-existing difference between forms:
- * most pass `checked`, while the superadmin and volunteer forms pass `value`.
- */
 export const termsField = ({
   checkboxValueProp = "checked",
 }: {
+  // Some form checkboxes use `value` instead of `checked`.
   checkboxValueProp?: "checked" | "value";
 } = {}): FieldDef => {
   return {
@@ -347,7 +333,6 @@ export const termsField = ({
     },
   };
 };
-/** Boolean consent checkbox with supporting description copy. */
 export const consentField = ({
   name,
   label,
@@ -387,7 +372,6 @@ export const consentField = ({
   };
 };
 
-/** Multi-select checkbox grid (used for volunteer availabilities). */
 export const checkboxGridField = ({
   name,
   label,
@@ -434,7 +418,6 @@ export const checkboxGridField = ({
     },
   };
 };
-/** The standard identity block, shared by every registration form. */
 export const identityFields = (): FieldDef[] => [
   textField({
     name: "firstname",
@@ -460,7 +443,6 @@ export const identityFields = (): FieldDef[] => [
   }),
 ];
 
-/** The standard demographic block, shared by every registration form. */
 export const demographicFields = (): FieldDef[] => [
   radioField({ name: "gender", label: "Gender", options: genders }),
   radioField({ name: "shirt", label: "Shirt Size", options: shirts }),

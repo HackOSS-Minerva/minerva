@@ -6,8 +6,6 @@ interface CountdownTimerProps {
   target: string | Date | number | null;
 }
 
-// Client island: the only ticking (1s interval) part of the hero. Everything
-// else in `HeroSection` is static and server-rendered.
 export const CountdownTimer = ({ target }: CountdownTimerProps) => {
   const timeLeft = useCountdown(target);
 

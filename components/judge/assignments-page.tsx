@@ -2,9 +2,10 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { RiUser2Line, RiClipboardLine } from "@remixicon/react";
+import { RiUser2Line } from "@remixicon/react";
 import { useAssignments } from "@/hooks/use-assignments";
 import type { TenantSlug } from "@/hooks/get-tenant";
+import { EmptyState, LoadingState, PageHeader } from "@/components/ui/page-state";
 
 interface AssignmentsPageProps {
   tenant: TenantSlug;
@@ -14,29 +15,20 @@ export const AssignmentsPage = ({ tenant }: AssignmentsPageProps) => {
   const { enrichedAssignments, isLoading } = useAssignments(tenant);
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-24">
-        <p className="text-muted-foreground">Loading assignments...</p>
-      </div>
-    );
+    return <LoadingState label="Loading assignments..." />;
   }
 
   if (enrichedAssignments.length === 0) {
     return (
       <div className="space-y-6">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-bold">Your Assignments</h1>
-          <p className="text-sm text-muted-foreground">
-            Review your assigned teams and judging slots below.
-          </p>
-        </div>
-        <div className="flex flex-col items-center justify-center py-24 text-center">
-          <RiClipboardLine className="mb-4 h-12 w-12 text-muted-foreground/40" />
-          <h3 className="text-lg font-semibold text-muted-foreground">No assignments available</h3>
-          <p className="mt-1 text-sm text-muted-foreground/60">
-            Assignments have not been created yet. Please check back later.
-          </p>
-        </div>
+        <PageHeader
+          title="Your Assignments"
+          description="Review your assigned teams and judging slots below."
+        />
+        <EmptyState
+          title="No assignments available"
+          description="Assignments have not been created yet. Please check back later."
+        />
       </div>
     );
   }

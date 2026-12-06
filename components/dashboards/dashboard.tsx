@@ -24,8 +24,6 @@ const Dashboard = () => {
   const eventid = slug === "attendance" ? selectedEventId || undefined : undefined;
   const dashboard = useDashboard(eventid);
 
-  // Narrow the correlated bundle per slug so `DataTable` infers one concrete
-  // row type per dashboard.
   const renderTable = () => {
     switch (dashboard.slug) {
       case "participants":

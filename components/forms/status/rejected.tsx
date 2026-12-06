@@ -4,8 +4,6 @@ interface RejectedProps {
   tenantEmail: string;
 }
 
-// No `<Card>` here — the form `Wrapper` already renders one around `<Status>`,
-// matching the `Accepted`/`Pending` siblings.
 const Rejected = ({ tenantEmail }: RejectedProps) => {
   return (
     <div className="flex flex-col items-center justify-center gap-4 p-8">

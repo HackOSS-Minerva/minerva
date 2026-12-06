@@ -44,8 +44,6 @@ export interface TenantData {
   markdown: TenantContent["markdown"];
 }
 
-// Resolves a validated slug to its config and MDX content (always complete).
-// Validate untrusted strings with `isTenantSlug` before calling this.
 export const getTenant = (slug: TenantSlug): TenantData => {
   return {
     config: typedTenantConfigs[slug],

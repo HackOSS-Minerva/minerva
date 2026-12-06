@@ -1,7 +1,7 @@
 "use client";
 
-import { RiLoaderLine } from "@remixicon/react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { EmptyState, LoadingState } from "@/components/ui/page-state";
 import {
   Table,
   TableBody,
@@ -120,16 +120,11 @@ export const AnalyticsPage = ({ tenant, scope }: AnalyticsPageProps) => {
   const { data, isLoading, isError } = useAnalytics(tenant);
 
   if (isLoading) {
-    return (
-      <div className="flex flex-col items-center justify-center gap-2 py-12 text-muted-foreground">
-        <RiLoaderLine className="size-6 animate-spin" />
-        <span className="text-sm">Loading analytics...</span>
-      </div>
-    );
+    return <LoadingState label="Loading analytics..." />;
   }
 
   if (isError || !data) {
-    return <p className="py-12 text-center text-sm text-muted-foreground">No analytics found.</p>;
+    return <EmptyState title="No analytics found" />;
   }
 
   const sharedMetrics: MetricCardProps[] = [

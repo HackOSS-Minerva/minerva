@@ -13,8 +13,6 @@ interface DownloadCertificateButtonProps {
   eventDate: string;
 }
 
-// Client island: `html2pdf` + iframe rendering + toast are browser-only.
-// Receives all display values as props from the server `CertificatePage`.
 export const DownloadCertificateButton = ({
   judgeName,
   tenantName,
@@ -101,8 +99,7 @@ export const DownloadCertificateButton = ({
 
       const certElement = iframe.contentDocument!.getElementById("cert") as HTMLElement;
 
-      // html2canvas can't parse Tailwind v4's oklch()/lab() colors — intercept
-      // getComputedStyle and replace any unsupported color values with a safe fallback
+      // html2canvas cannot parse Tailwind's oklch/lab colors.
       const origGetComputedStyle = window.getComputedStyle;
       window.getComputedStyle = (element, pseudoElt) => {
         const styles = origGetComputedStyle.call(window, element, pseudoElt);
