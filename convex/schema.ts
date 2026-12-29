@@ -123,7 +123,8 @@ export default defineSchema({
   })
     .index("by_user_event", ["userid", "eventid"])
     .index("by_user_tenant_event", ["userid", "tenant", "eventid"])
-    .index("by_event_tenant", ["eventid", "tenant"]),
+    .index("by_event_tenant", ["eventid", "tenant"])
+    .index("by_tenant", ["tenant"]),
 
   volunteers: defineTable({
     firstname: v.string(),

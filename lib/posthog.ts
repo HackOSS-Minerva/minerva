@@ -4,6 +4,10 @@ import type { TenantSlug } from "@/hooks/get-tenant";
 import type { UserRole } from "@/data/information";
 
 export const POSTHOG_HOST = "https://us.posthog.com";
+export const POSTHOG_ENABLED =
+  process.env.NODE_ENV === "production" &&
+  process.env.NEXT_PUBLIC_POSTHOG_ENABLED === "true" &&
+  Boolean(process.env.NEXT_PUBLIC_POSTHOG_KEY);
 
 export type AnalyticsRole = UserRole;
 
@@ -121,7 +125,7 @@ export const captureAnalyticsEvent = (
   event: AnalyticsEvent,
   properties: AnalyticsEventProperties,
 ) => {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || !POSTHOG_ENABLED) return;
   posthog.capture(event, properties);
 };
 
@@ -188,13 +192,14 @@ export const getPostHogAnalytics = async (tenant: string): Promise<AnalyticsData
   `;
 
   const activityQuery = `
-    SELECT entity_type, count(), uniq(user_id)
+    SELECT entity_type, count(), uniqIf(user_id, role = 'participant')
     FROM (
       SELECT
         properties.entity_id AS entity_id,
         if(event LIKE 'checkin_%', 'checkin', 'submission') AS entity_type,
         argMax(event, timestamp) AS latest_event,
-        argMax(properties.user_id, timestamp) AS user_id
+        argMax(properties.user_id, timestamp) AS user_id,
+        argMax(properties.role, timestamp) AS role
       FROM events
       WHERE properties.tenant = '${tenant}'
         AND event IN (

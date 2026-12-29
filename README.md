@@ -20,6 +20,20 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Analytics
+
+PostHog event collection is disabled unless `NEXT_PUBLIC_POSTHOG_ENABLED=true`,
+`NEXT_PUBLIC_POSTHOG_KEY` is configured, and the app runs in production mode. Set
+the enable flag only in the production deployment environment; do not enable it
+for local development or tests. The analytics dashboard also requires
+`POSTHOG_PERSONAL_API_KEY` and `POSTHOG_PROJECT_ID` on the server.
+
+Admins can publish a separate Convex reconciliation snapshot from the analytics
+page when `POSTHOG_SNAPSHOT_WRITE_ENABLED=true` and the PostHog project key are
+configured. Keep snapshot publishing disabled locally unless using a separate
+development PostHog project. Snapshots contain aggregate counts, not attendee
+identifiers or demographic values.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

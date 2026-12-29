@@ -87,6 +87,7 @@ const CheckinContent = () => {
             entity_id: String(checkin.id),
             user_id: scan.id,
             event_id: selectedEventId,
+            ...(checkin.isParticipant ? { role: "participant" } : {}),
           });
 
           toast.success(`Checked in: ${scanName}`, {

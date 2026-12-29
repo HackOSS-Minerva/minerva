@@ -102,6 +102,7 @@ export const CheckinActions = ({ users, role, onSuccess }: CheckinActionsProps) 
           entity_id: String(result.id),
           user_id: result.userid,
           event_id: selectedEventId,
+          role,
         });
       }
 

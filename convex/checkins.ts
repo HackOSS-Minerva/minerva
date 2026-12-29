@@ -65,6 +65,11 @@ export const checkin = mutation({
       throw convexError("VALIDATION_FAILED", "User already checked into this event");
     }
 
+    const participant = await ctx.db
+      .query("participants")
+      .withIndex("by_tenant_user", (q) => q.eq("tenant", tenant).eq("userId", userid))
+      .first();
+
     const id = await ctx.db.insert("checkins", {
       userid,
       eventid,
@@ -79,7 +84,7 @@ export const checkin = mutation({
     const created = await ctx.db.get("checkins", id);
     if (!created) throw convexError("INTERNAL", "Failed to create checkin");
 
-    return { id, checkin: created };
+    return { id, checkin: created, isParticipant: participant !== null };
   },
 });
 

@@ -1,7 +1,9 @@
 "use client";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { EmptyState, LoadingState } from "@/components/ui/page-state";
+import { AnalyticsSnapshotPanel } from "@/components/analytics/analytics-snapshot-panel";
+import { Button } from "@/components/ui/button";
+import { EmptyState, ErrorState, LoadingState } from "@/components/ui/page-state";
 import {
   Table,
   TableBody,
@@ -16,6 +18,7 @@ import type {
   ParticipantDemographicBreakdown,
   ParticipantDemographicKey,
 } from "@/lib/posthog";
+import { AppError } from "@/lib/app-error";
 import type { TenantSlug } from "@/hooks/get-tenant";
 
 type AnalyticsPageProps = {
@@ -117,14 +120,32 @@ const ParticipantDemographicCard = ({ label, breakdown }: ParticipantDemographic
 };
 
 export const AnalyticsPage = ({ tenant, scope }: AnalyticsPageProps) => {
-  const { data, isLoading, isError } = useAnalytics(tenant);
+  const { data, isLoading, isError, error, refetch, isFetching } = useAnalytics(tenant);
 
   if (isLoading) {
     return <LoadingState label="Loading analytics..." />;
   }
 
-  if (isError || !data) {
-    return <EmptyState title="No analytics found" />;
+  const errorState = isError ? (
+    <ErrorState
+      title="Failed to load analytics"
+      description={
+        error instanceof AppError
+          ? [error.message, error.requestId ? `Request ID: ${error.requestId}` : null]
+              .filter(Boolean)
+              .join(" ")
+          : "The analytics request failed. Please try again."
+      }
+      action={
+        <Button variant="outline" onClick={() => void refetch()} disabled={isFetching}>
+          Retry
+        </Button>
+      }
+    />
+  ) : null;
+
+  if (!data) {
+    return errorState ?? <EmptyState title="No analytics data available" />;
   }
 
   const sharedMetrics: MetricCardProps[] = [
@@ -147,6 +168,7 @@ export const AnalyticsPage = ({ tenant, scope }: AnalyticsPageProps) => {
 
   return (
     <div className="space-y-6">
+      {errorState}
       <div className="space-y-1">
         <h1 className="text-2xl font-bold">
           {scope === "admin" ? "Event analytics" : "Hackathon analytics"}
@@ -215,6 +237,7 @@ export const AnalyticsPage = ({ tenant, scope }: AnalyticsPageProps) => {
               ))}
             </div>
           </section>
+          <AnalyticsSnapshotPanel tenant={tenant} />
         </>
       ) : null}
     </div>
