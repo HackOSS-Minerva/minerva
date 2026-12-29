@@ -45,7 +45,7 @@ export const PortalNav = ({
   registerHref,
 }: PortalNavProps) => {
   const { config } = getTenant(tenant);
-  const logo = config?.logo.src;
+  const logo = config?.images.logo;
   const portalLabel = portal === "live" ? "Hacker" : "Judge";
 
   const visibleNavItems = navItems.filter(

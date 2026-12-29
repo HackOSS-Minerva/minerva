@@ -13,8 +13,9 @@ export interface TenantConfig {
   instagram: string;
   linkedin: string;
   devpost?: string;
-  logo: {
-    src: string;
+  images: {
+    logo: string;
+    header: string;
   };
   calendarid: string;
   hackCreditsPerCheckin: number;

@@ -125,7 +125,7 @@ const data = {
 export const AppSidebar = ({ ...props }: React.ComponentProps<typeof Sidebar>) => {
   const { tenant } = useParams<{ tenant: TenantSlug }>();
   const {
-    config: { logo, domain },
+    config: { images, domain },
   } = getTenant(tenant);
 
   const enabled = {
@@ -146,7 +146,7 @@ export const AppSidebar = ({ ...props }: React.ComponentProps<typeof Sidebar>) =
       <SidebarHeader>
         <SidebarMenu className="flex items-center justify-center">
           <Link href={domain}>
-            <Image src={logo.src} alt="logo" width={100} height={100} />
+            <Image src={images.logo} alt="logo" width={100} height={100} />
           </Link>
         </SidebarMenu>
       </SidebarHeader>

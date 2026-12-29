@@ -40,12 +40,17 @@ Acceptance.PreviewProps = {
   position: "participant",
   preview: "You have been accepted!",
   tenant: {
-    name: "Cutie Hack",
-    domain: "https://www.cutiehack.com",
-    discord: "https://discord.gg/33JTAhGHuu",
-    email: "cutiehack@gmail.com",
-    instagram: "https://www.instagram.com/cutiehack_ucr",
-    linkedin: "https://www.linkedin.com/company/cutiehack-ucr",
+    name: "RoseHack",
+    domain: "https://rosehackucr.com",
+    discord: "https://discord.gg/zD73VRb2W",
+    email: "ucr.rosehack@gmail.com",
+    instagram: "https://www.instagram.com/rosehackucr",
+    linkedin: "https://www.linkedin.com/company/rosehack/",
+    images: {
+      logo: "https://firebasestorage.googleapis.com/v0/b/minerva-615e2.firebasestorage.app/o/rosehack%2Frosehack-logo.png?alt=media&token=493fe3f0-762d-4c6d-a92a-f04edc422338",
+      header:
+        "https://firebasestorage.googleapis.com/v0/b/minerva-615e2.firebasestorage.app/o/rosehack%2Frosehack-header.png?alt=media&token=c99a7ebd-0011-4b12-895f-e86b74da3d52",
+    },
   },
 } satisfies AcceptanceProps;
 

@@ -21,7 +21,7 @@ const SignInContent = ({ tenant }: { tenant: TenantSlug }) => {
 
   const tenantConfig = tenantConfigs[tenant];
   const tenantName = tenantConfig?.name || tenant;
-  const logoUrl = tenantConfig?.logo.src;
+  const logoUrl = tenantConfig?.images.logo;
   const tenantDomain = tenantConfig?.domain;
 
   const redirectTarget = searchParams.get("redirect") ?? `/${tenant}/admin/dashboards/superadmins`;

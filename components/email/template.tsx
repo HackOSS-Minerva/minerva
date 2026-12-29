@@ -5,6 +5,7 @@ import {
   Head,
   Hr,
   Html,
+  Img,
   Link,
   Preview,
   Row,
@@ -29,11 +30,21 @@ const Template = ({ children, name, preview, tenant }: TemplateProps) => {
       <Tailwind>
         <Body className="m-0 bg-zinc-100 px-2 text-center font-sans">
           <Container className="mx-auto mt-8 w-full max-w-160 bg-white">
-            <Section className="px-6 py-4">{/* EMAIL BANNER */}</Section>
+            {tenant.images.header && (
+              <Section>
+                <Img
+                  src={tenant.images.header}
+                  alt={`${tenant.name} banner`}
+                  width={1600}
+                  height={420}
+                  className="block h-auto w-full"
+                />
+              </Section>
+            )}
             <Section>
               <Row>
                 <Column className="px-4">
-                  <Section className="rounded-lg bg-zinc-50 px-6 py-12">
+                  <Section className="px-6 py-12">
                     {children}
                     <Text className="mt-8 mb-0 text-left text-base text-zinc-600">
                       - {tenant.name} Team
@@ -82,12 +93,17 @@ Template.PreviewProps = {
   name: "Jane Doe",
   preview: "Email template preview",
   tenant: {
-    name: "Cutie Hack",
-    domain: "https://www.cutiehack.com",
-    email: "cutiehack@gmail.com",
-    instagram: "https://www.instagram.com/cutiehack_ucr",
-    linkedin: "https://www.linkedin.com/company/cutiehack-ucr",
-    discord: "https://discord.gg/33JTAhGHuu",
+    name: "RoseHack",
+    domain: "https://rosehackucr.com",
+    email: "ucr.rosehack@gmail.com",
+    instagram: "https://www.instagram.com/rosehackucr",
+    linkedin: "https://www.linkedin.com/company/rosehack/",
+    discord: "https://discord.gg/zD73VRb2W",
+    images: {
+      logo: "https://firebasestorage.googleapis.com/v0/b/minerva-615e2.firebasestorage.app/o/rosehack%2Frosehack-logo.png?alt=media&token=493fe3f0-762d-4c6d-a92a-f04edc422338",
+      header:
+        "https://firebasestorage.googleapis.com/v0/b/minerva-615e2.firebasestorage.app/o/rosehack%2Frosehack-header.png?alt=media&token=c99a7ebd-0011-4b12-895f-e86b74da3d52",
+    },
   },
 } satisfies TemplateProps;
 
