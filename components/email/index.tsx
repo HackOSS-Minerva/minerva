@@ -14,16 +14,16 @@ interface EmailProps {
 
 const copy: Record<EmailType, { preview: string; subject: string }> = {
   CONFIRMATION: {
-    preview: "Thank you for applying.",
-    subject: "Thank you for applying",
+    preview: "Application Received",
+    subject: "Application Received",
   },
   ACCEPTANCE: {
-    preview: "You have been accepted!",
-    subject: "You have been accepted!",
+    preview: "Congratulations!",
+    subject: "Congratulations!",
   },
   REJECTION: {
-    preview: "Application update",
-    subject: "Application update",
+    preview: "Application Update",
+    subject: "Application Update",
   },
 };
 
@@ -32,13 +32,19 @@ const Email = ({ type, role, name, tenant }: EmailProps) => {
 
   switch (type) {
     case "CONFIRMATION":
-      return <Confirmation name={name} preview={copy.CONFIRMATION.preview} tenant={tenant} />;
+      return (
+        <Confirmation
+          name={name}
+          preview={getEmailPreview("CONFIRMATION", tenant.name)}
+          tenant={tenant}
+        />
+      );
     case "ACCEPTANCE":
       return (
         <Acceptance
           name={name}
           position={position}
-          preview={copy.ACCEPTANCE.preview}
+          preview={getEmailPreview("ACCEPTANCE", tenant.name)}
           tenant={tenant}
         />
       );
@@ -47,7 +53,7 @@ const Email = ({ type, role, name, tenant }: EmailProps) => {
         <Rejection
           name={name}
           position={position}
-          preview={copy.REJECTION.preview}
+          preview={getEmailPreview("REJECTION", tenant.name)}
           tenant={tenant}
         />
       );
@@ -79,6 +85,10 @@ Email.PreviewProps = {
   },
 } satisfies EmailProps;
 
-export const getEmailSubject = (type: EmailType) => copy[type].subject;
+export const getEmailSubject = (type: EmailType, tenantName: string) =>
+  `[${tenantName}] ${copy[type].subject}`;
+
+export const getEmailPreview = (type: EmailType, tenantName: string) =>
+  `[${tenantName}] ${copy[type].preview}`;
 
 export default Email;

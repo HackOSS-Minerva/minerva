@@ -68,7 +68,7 @@ export const POST = withFetchHandler("email-send", async (request) => {
         from: "Minerva <onboarding@resend.dev>",
         to: [user.email],
         replyTo: tenantConfig.email,
-        subject: getEmailSubject(type),
+        subject: getEmailSubject(type, tenantConfig.name),
         html,
       },
       { idempotencyKey: `${tenant}:${idempotencyKey}` },

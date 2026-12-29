@@ -53,7 +53,7 @@ const Template = ({ children, name, preview, tenant }: TemplateProps) => {
                 </Column>
               </Row>
             </Section>
-            <Section className="px-6 py-10 text-center">
+            <Section className="px-6 pb-10 text-center">
               <Text className="mx-auto mt-0 mb-8 max-w-110 text-sm leading-6 text-zinc-500">
                 Visit{" "}
                 <Link href={tenant.domain} className="text-zinc-700 underline">

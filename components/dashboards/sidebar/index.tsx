@@ -15,6 +15,7 @@ import {
   RiMessage2Line,
   RiShieldCheckLine,
   RiCheckLine,
+  RiMailLine,
 } from "@remixicon/react";
 import Image from "next/image";
 import { useParams } from "next/navigation";
@@ -47,6 +48,12 @@ const data = {
       url: "/admin/utilities/qr-code",
       slug: "qr-code",
       icon: RiQrCodeLine,
+    },
+    {
+      title: "Email Templates",
+      url: "/admin/utilities/email-templates",
+      slug: "email-templates",
+      icon: RiMailLine,
     },
     {
       title: "Check-in",
