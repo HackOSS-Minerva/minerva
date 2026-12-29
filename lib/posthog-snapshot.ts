@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { AppError } from "@/lib/app-error";
-import { POSTHOG_HOST } from "@/lib/posthog";
+import { POSTHOG_HOST, POSTHOG_INGEST_HOST } from "@/lib/posthog";
 import type { AnalyticsSnapshot, AnalyticsSnapshotMetrics } from "./analytics-snapshot-types";
 
 const roles = ["participant", "judge", "speaker", "superadmin", "volunteer"] as const;
@@ -140,7 +140,7 @@ export const publishPostHogSnapshot = async (
     generatedAt: new Date().toISOString(),
   };
 
-  const response = await fetch(`${POSTHOG_HOST}/capture/`, {
+  const response = await fetch(`${POSTHOG_INGEST_HOST}/capture/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({

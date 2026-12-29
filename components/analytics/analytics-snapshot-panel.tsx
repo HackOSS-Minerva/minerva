@@ -31,7 +31,7 @@ const AnalyticsSnapshotPanel = ({ tenant }: { tenant: TenantSlug }) => {
             {isLoading
               ? "Loading latest totals..."
               : snapshot
-                ? `Last refreshed ${formattedGeneratedAt}`
+                ? `Last refreshed ${formattedGeneratedAt}; separate from live analytics`
                 : "No refreshed totals yet"}
           </p>
         </div>

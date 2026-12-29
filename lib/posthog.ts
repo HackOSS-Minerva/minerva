@@ -4,6 +4,7 @@ import type { TenantSlug } from "@/hooks/get-tenant";
 import type { UserRole } from "@/data/information";
 
 export const POSTHOG_HOST = "https://us.posthog.com";
+export const POSTHOG_INGEST_HOST = "https://us.i.posthog.com";
 export const POSTHOG_ENABLED =
   process.env.NODE_ENV === "production" &&
   process.env.NEXT_PUBLIC_POSTHOG_ENABLED === "true" &&
