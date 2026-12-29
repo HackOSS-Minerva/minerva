@@ -3,8 +3,13 @@ import { requireAdmin } from "./auth";
 import { convexError } from "./app_error";
 import { isTenantSlug } from "../tenants/config";
 import { v } from "convex/values";
-import type { AnalyticsSnapshotMetrics } from "../lib/analytics-snapshot-types";
-import type { AnalyticsRole, StatusCounts } from "../lib/posthog";
+import type {
+  AnalyticsData,
+  AnalyticsRole,
+  ParticipantDemographicKey,
+  ParticipantDemographics,
+  StatusCounts,
+} from "../lib/analytics-types";
 
 const emptyStatusCounts = (): StatusCounts => ({
   total: 0,
@@ -13,9 +18,29 @@ const emptyStatusCounts = (): StatusCounts => ({
   rejected: 0,
 });
 
-export const getSnapshotMetrics = query({
+const demographicKeys: ParticipantDemographicKey[] = [
+  "gender",
+  "dietrestriction",
+  "shirt",
+  "school",
+  "major",
+  "age",
+  "grade",
+];
+
+const emptyParticipantDemographics = (): ParticipantDemographics => ({
+  gender: [],
+  dietrestriction: [],
+  shirt: [],
+  school: [],
+  major: [],
+  age: [],
+  grade: [],
+});
+
+export const getAnalytics = query({
   args: { tenant: v.string() },
-  handler: async (ctx, { tenant }): Promise<AnalyticsSnapshotMetrics> => {
+  handler: async (ctx, { tenant }): Promise<AnalyticsData> => {
     if (!isTenantSlug(tenant)) throw convexError("TENANT_INVALID");
     await requireAdmin(ctx, tenant);
 
@@ -84,18 +109,49 @@ export const getSnapshotMetrics = query({
         .map(({ userid }) => userid),
     ).size;
 
-    const applicationTotals = Object.values(byRole).reduce(
-      (totals, counts) => ({
-        total: totals.total + counts.total,
-        accepted: totals.accepted + counts.accepted,
-      }),
-      { total: 0, accepted: 0 },
-    );
+    const applicationTotals = {
+      total: Object.values(byRole).reduce((total, counts) => total + counts.total, 0),
+      accepted: byRole.participant.accepted,
+    };
+
+    const demographicCounts: Record<ParticipantDemographicKey, Map<string, number>> = {
+      gender: new Map(),
+      dietrestriction: new Map(),
+      shirt: new Map(),
+      school: new Map(),
+      major: new Map(),
+      age: new Map(),
+      grade: new Map(),
+    };
+
+    for (const participant of participants) {
+      for (const key of demographicKeys) {
+        const value = participant[key].trim();
+        if (value) {
+          const counts = demographicCounts[key];
+          counts.set(value, (counts.get(value) ?? 0) + 1);
+        }
+      }
+    }
+
+    const participantDemographics = emptyParticipantDemographics();
+    for (const key of demographicKeys) {
+      const counts = demographicCounts[key];
+      const total = Array.from(counts.values()).reduce((sum, count) => sum + count, 0);
+      participantDemographics[key] = Array.from(counts.entries())
+        .map(([value, count]) => ({
+          value,
+          count,
+          percentage: total === 0 ? 0 : Number(((count / total) * 100).toFixed(1)),
+        }))
+        .sort((left, right) => right.count - left.count || left.value.localeCompare(right.value));
+    }
 
     return {
       applications: {
         ...applicationTotals,
         byRole,
+        participantDemographics,
       },
       checkins: {
         activeParticipants,

@@ -1,7 +1,6 @@
 "use client";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { AnalyticsSnapshotPanel } from "@/components/analytics/analytics-snapshot-panel";
 import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/page-state";
 import {
@@ -17,7 +16,7 @@ import type {
   AnalyticsRole,
   ParticipantDemographicBreakdown,
   ParticipantDemographicKey,
-} from "@/lib/posthog";
+} from "@/lib/analytics-types";
 import { AppError } from "@/lib/app-error";
 import type { TenantSlug } from "@/hooks/get-tenant";
 
@@ -112,7 +111,7 @@ const ParticipantDemographicCard = ({ label, breakdown }: ParticipantDemographic
             })}
           </div>
         ) : (
-          <span className="text-sm text-muted-foreground">No PostHog data yet</span>
+          <span className="text-sm text-muted-foreground">No participant data yet</span>
         )}
       </CardContent>
     </Card>
@@ -150,9 +149,9 @@ export const AnalyticsPage = ({ tenant, scope }: AnalyticsPageProps) => {
 
   const sharedMetrics: MetricCardProps[] = [
     {
-      label: "Accepted applications",
+      label: "Accepted participants",
       value: data.applications.accepted,
-      description: "Current accepted applications",
+      description: "Current accepted participants",
     },
     {
       label: "Active participants",
@@ -237,7 +236,6 @@ export const AnalyticsPage = ({ tenant, scope }: AnalyticsPageProps) => {
               ))}
             </div>
           </section>
-          <AnalyticsSnapshotPanel tenant={tenant} />
         </>
       ) : null}
     </div>

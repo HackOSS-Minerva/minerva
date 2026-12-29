@@ -18,7 +18,6 @@ import {
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { RiUserLine } from "@remixicon/react";
-import { captureAnalyticsEvent } from "@/lib/posthog";
 import { getUserMessage } from "@/lib/app-error";
 import { resolveAppErrorCode, toastAppError } from "@/hooks/use-app-error";
 import { groupEventsByDay } from "@/lib/schedule";
@@ -73,21 +72,13 @@ const CheckinContent = () => {
         setIsCheckingIn(true);
 
         try {
-          const checkin = await doCheckin({
+          await doCheckin({
             userid: scan.id,
             eventid: selectedEventId,
             firstname: scan.firstname,
             lastname: scan.lastname,
             email: scan.email,
             tenant,
-          });
-
-          captureAnalyticsEvent("checkin_created", {
-            tenant,
-            entity_id: String(checkin.id),
-            user_id: scan.id,
-            event_id: selectedEventId,
-            ...(checkin.isParticipant ? { role: "participant" } : {}),
           });
 
           toast.success(`Checked in: ${scanName}`, {

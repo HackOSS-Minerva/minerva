@@ -1,0 +1,46 @@
+import type { UserRole } from "@/data/information";
+
+export type AnalyticsRole = UserRole;
+export type ApplicationStatus = "PENDING" | "ACCEPTANCE" | "REJECTION";
+
+export type StatusCounts = {
+  total: number;
+  pending: number;
+  accepted: number;
+  rejected: number;
+};
+
+export type ParticipantDemographicKey =
+  | "gender"
+  | "dietrestriction"
+  | "shirt"
+  | "school"
+  | "major"
+  | "age"
+  | "grade";
+
+export type ParticipantDemographicBreakdown = {
+  value: string;
+  count: number;
+  percentage: number;
+};
+
+export type ParticipantDemographics = Record<
+  ParticipantDemographicKey,
+  ParticipantDemographicBreakdown[]
+>;
+
+export type AnalyticsData = {
+  applications: {
+    total: number;
+    accepted: number;
+    byRole: Record<AnalyticsRole, StatusCounts>;
+    participantDemographics: ParticipantDemographics;
+  };
+  checkins: {
+    activeParticipants: number;
+  };
+  submissions: {
+    total: number;
+  };
+};

@@ -7,7 +7,6 @@ import { useRouter } from "next/navigation";
 import { api } from "@/convex/_generated/api";
 import { toast } from "sonner";
 import { z } from "zod";
-import { captureAnalyticsEvent } from "@/lib/posthog";
 import { AppError, logAppError } from "@/lib/app-error";
 import { toastAppError } from "@/hooks/use-app-error";
 import { useTriggerConfetti } from "@/components/confetti/confetti-overlay";
@@ -126,21 +125,19 @@ export const useSubmissions = ({ tenant }: UseSubmissionsOptions) => {
           presentation: value.presentation || undefined,
           invites: team.normalizedInvites,
         };
-        const result = existingSubmission
-          ? await updateSubmission({
-              ...submissionValues,
-              tenant,
-              id: existingSubmission._id,
-            })
-          : await addSubmission({ ...submissionValues, tenant });
+        if (existingSubmission) {
+          await updateSubmission({
+            ...submissionValues,
+            tenant,
+            id: existingSubmission._id,
+          });
+        } else {
+          await addSubmission({ ...submissionValues, tenant });
+        }
 
         if (existingSubmission) {
           toast.success("Project submission updated successfully!");
         } else {
-          captureAnalyticsEvent("submission_created", {
-            tenant,
-            entity_id: String(result.id),
-          });
           toast.success("Project submitted successfully!");
           triggerConfetti();
         }

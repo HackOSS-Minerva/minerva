@@ -10,8 +10,7 @@ export const IS_PRODUCTION = process.env.NODE_ENV === "production";
 
 export const FEATURE_FLAGS = {
   analytics: {
-    description:
-      "Event analytics dashboards (admin, judge) and the analytics API backed by PostHog.",
+    description: "Analytics dashboards (admin, judge) powered by Convex application data.",
     value: true,
   },
   assignments: {

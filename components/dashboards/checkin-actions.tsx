@@ -10,7 +10,6 @@ import { api } from "@/convex/_generated/api";
 import { useSchedule } from "@/hooks/use-schedule";
 import { type TenantSlug } from "@/hooks/get-tenant";
 import { groupEventsByDay } from "@/lib/schedule";
-import { captureAnalyticsEvent } from "@/lib/posthog";
 import { logAppError } from "@/lib/app-error";
 import { toastAppError } from "@/hooks/use-app-error";
 import { Button } from "@/components/ui/button";
@@ -95,16 +94,6 @@ export const CheckinActions = ({ users, role, onSuccess }: CheckinActionsProps) 
       const checkedIn = results.filter((result) => result.status === "checked_in");
       const alreadyCheckedIn = results.filter((result) => result.status === "already_checked_in");
       const notFound = results.filter((result) => result.status === "account_not_found");
-
-      for (const result of checkedIn) {
-        captureAnalyticsEvent("checkin_created", {
-          tenant,
-          entity_id: String(result.id),
-          user_id: result.userid,
-          event_id: selectedEventId,
-          role,
-        });
-      }
 
       if (checkedIn.length > 0) {
         toast.success(`Checked in ${checkedIn.length} user${checkedIn.length === 1 ? "" : "s"}.`);

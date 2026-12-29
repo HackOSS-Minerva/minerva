@@ -1,4 +1,3 @@
-import { getPostHogAnalytics } from "@/lib/posthog";
 import { AppError, requireFeature, withFetchHandler } from "@/lib/app-error";
 import { getFeatureFlag } from "@/lib/feature-flags";
 import { fetchAuthQuery } from "@/lib/auth-server";
@@ -17,5 +16,5 @@ export const GET = withFetchHandler("analytics", async (request) => {
   if (!access.authenticated) throw new AppError("UNAUTHORIZED");
   if (!access.authorized) throw new AppError("FORBIDDEN");
 
-  return Response.json(await getPostHogAnalytics(tenant));
+  return Response.json(await fetchAuthQuery(api.analytics.getAnalytics, { tenant }));
 });

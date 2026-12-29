@@ -5,8 +5,7 @@ export type DevToolCategory =
   | "Code Hosting"
   | "Deployment"
   | "Backend & Databases"
-  | "Email"
-  | "Analytics";
+  | "Email";
 
 export interface DevTool {
   /** Also the default logo filename, resolved as `/logos/<id>.svg`. */
@@ -31,7 +30,6 @@ export const devToolCategories: DevToolCategory[] = [
   "Deployment",
   "Backend & Databases",
   "Email",
-  "Analytics",
 ];
 
 export const devTools: DevTool[] = [
@@ -187,14 +185,5 @@ export const devTools: DevTool[] = [
       "A developer-friendly email API for sending transactional messages, campaigns, and notifications.",
     category: "Email",
     tags: ["Transactional", "SMTP", "API", "Newsletter", "Notifications"],
-  },
-  {
-    id: "posthog",
-    name: "PostHog",
-    url: "https://posthog.com",
-    description:
-      "An open-source platform for product analytics, session replay, funnels, and feature flags.",
-    category: "Analytics",
-    tags: ["Product Analytics", "Funnels", "Feature Flags", "Replay", "Open Source"],
   },
 ];
