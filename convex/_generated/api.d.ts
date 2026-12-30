@@ -18,6 +18,7 @@ import type * as http from "../http.js";
 import type * as ideas from "../ideas.js";
 import type * as judges from "../judges.js";
 import type * as participants from "../participants.js";
+import type * as shifts from "../shifts.js";
 import type * as speakers from "../speakers.js";
 import type * as submissions from "../submissions.js";
 import type * as superadmins from "../superadmins.js";
@@ -37,6 +38,7 @@ declare const fullApi: ApiFromModules<{
   ideas: typeof ideas;
   judges: typeof judges;
   participants: typeof participants;
+  shifts: typeof shifts;
   speakers: typeof speakers;
   submissions: typeof submissions;
   superadmins: typeof superadmins;

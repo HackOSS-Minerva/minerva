@@ -46,7 +46,7 @@ export const EmailTemplatePreview = ({ templates }: EmailTemplatePreviewProps) =
                 <div className="min-w-0">
                   <CardTitle className="text-base">{subject}</CardTitle>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    To: Jordan Lee &lt;jordan.lee@example.com&gt;
+                    To: Jane Doe &lt;jane.doe@example.com&gt;
                   </p>
                 </div>
               </CardHeader>

@@ -17,6 +17,7 @@ import { countries as Countries } from "../data/countries";
 // Import schools from JSON to keep the large list out of the TypeScript module graph.
 import Schools from "../data/schools.json";
 import { statuses as Statuses } from "../data/status";
+import { shiftColors } from "../data/shift-planner";
 
 export const union = <const T extends readonly [string, ...string[]]>(
   values: T,
@@ -36,6 +37,7 @@ export const schools = union(Schools as unknown as readonly [string, ...string[]
 export const ages = union(Ages);
 export const dietrestrictions = union(DietRestrictions);
 export const availabilities = union(Availabilities);
+export const shiftColor = union(shiftColors);
 
 export default defineSchema({
   participants: defineTable({
@@ -196,4 +198,16 @@ export default defineSchema({
   })
     .index("by_tenant", ["tenant"])
     .index("by_tenant_submission", ["tenant", "submissionId"]),
+
+  shifts: defineTable({
+    tenant: v.string(),
+    date: v.string(),
+    name: v.string(),
+    startTime: v.string(),
+    endTime: v.string(),
+    color: shiftColor,
+    assigneeIds: v.array(v.id("superadmins")),
+  })
+    .index("by_tenant_date", ["tenant", "date"])
+    .index("by_tenant", ["tenant"]),
 });

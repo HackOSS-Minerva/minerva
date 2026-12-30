@@ -16,6 +16,7 @@ import {
   RiShieldCheckLine,
   RiCheckLine,
   RiMailLine,
+  RiTimeLine,
 } from "@remixicon/react";
 import Image from "next/image";
 import { useParams } from "next/navigation";
@@ -66,6 +67,12 @@ const data = {
       url: "/admin/schedule",
       slug: "schedule",
       icon: RiCalendar2Line,
+    },
+    {
+      title: "Hackathon Shifts",
+      url: "/admin/shifts",
+      slug: "shifts",
+      icon: RiTimeLine,
     },
   ],
   navJudging: [

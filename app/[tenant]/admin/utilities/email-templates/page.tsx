@@ -20,7 +20,7 @@ const EmailTemplatesPage = async ({ params }: TenantPageProps) => {
         React.createElement(Email, {
           type,
           role: "participant",
-          name: "Jordan Lee",
+          name: "Jane Doe",
           tenant: tenantConfig,
         }),
       ),

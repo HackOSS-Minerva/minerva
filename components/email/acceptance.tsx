@@ -28,7 +28,7 @@ const Acceptance = ({ name, preview, tenant }: AcceptanceProps) => {
           Join Discord
         </Button>
       </Section>
-      <Text className="mx-auto mt-0 mb-0 text-left text-base leading-7 text-zinc-600">
+      <Text className="mx-auto text-left text-base leading-7 text-zinc-600">
         We look forward to seeing you there!
       </Text>
     </Template>
