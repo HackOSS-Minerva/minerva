@@ -134,6 +134,22 @@ export const setAssignees = mutation({
   },
 });
 
+export const updateName = mutation({
+  args: {
+    id: v.id("shifts"),
+    name: v.string(),
+  },
+  handler: async (ctx, { id, name }) => {
+    const shift = await ctx.db.get(id);
+    if (!shift) throw convexError("NOT_FOUND");
+    await requireAdmin(ctx, shift.tenant);
+    const trimmedName = name.trim();
+    if (!trimmedName) throw convexError("BAD_REQUEST", "A shift name is required.");
+    await ctx.db.patch(id, { name: trimmedName });
+    return { success: true };
+  },
+});
+
 export const remove = mutation({
   args: { id: v.id("shifts") },
   handler: async (ctx, { id }) => {

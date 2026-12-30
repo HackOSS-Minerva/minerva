@@ -153,18 +153,21 @@ const ShiftsContent = () => {
   );
   const createShift = useMutation(api.shifts.create);
   const setAssignees = useMutation(api.shifts.setAssignees);
+  const updateShiftName = useMutation(api.shifts.updateName);
   const removeShift = useMutation(api.shifts.remove);
 
   const weekendDays = getWeekendDays(eventDate(config.event.startTime));
   const [dragSelection, setDragSelection] = useState<TimeSelection | null>(null);
   const [draftDate, setDraftDate] = useState<string | null>(null);
   const [editingShiftId, setEditingShiftId] = useState<Id<"shifts"> | null>(null);
+  const [editingShiftName, setEditingShiftName] = useState("");
   const [shiftName, setShiftName] = useState("");
   const [startTime, setStartTime] = useState("09:00");
   const [endTime, setEndTime] = useState("10:00");
   const [draftAssigneeIds, setDraftAssigneeIds] = useState<Id<"superadmins">[]>([]);
   const [color, setColor] = useState<ShiftColor>("blue");
   const [isCreating, setIsCreating] = useState(false);
+  const [isSavingShiftName, setIsSavingShiftName] = useState(false);
   const [updatingShiftId, setUpdatingShiftId] = useState<Id<"shifts"> | null>(null);
   const [shiftToDelete, setShiftToDelete] = useState<Shift | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -244,6 +247,27 @@ const ShiftsContent = () => {
     }
   };
 
+  const handleSaveShiftName = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!editingShift) return;
+    const trimmedName = editingShiftName.trim();
+    if (!trimmedName) {
+      toast.error("Add a shift name before saving changes.");
+      return;
+    }
+
+    setIsSavingShiftName(true);
+    try {
+      await updateShiftName({ id: editingShift._id, name: trimmedName });
+      setEditingShiftName(trimmedName);
+      toast.success("Shift updated.");
+    } catch (error) {
+      toast.error("Unable to update shift.", { description: errorDescription(error) });
+    } finally {
+      setIsSavingShiftName(false);
+    }
+  };
+
   const toggleAssignee = async (shift: Shift, memberId: Id<"superadmins">) => {
     const assigned = shift.assigneeIds.includes(memberId);
     const nextAssigneeIds = assigned
@@ -288,7 +312,10 @@ const ShiftsContent = () => {
         type="button"
         data-shift
         onPointerDown={(event) => event.stopPropagation()}
-        onClick={() => setEditingShiftId(shift._id)}
+        onClick={() => {
+          setEditingShiftName(shift.name);
+          setEditingShiftId(shift._id);
+        }}
         className={`absolute z-10 flex min-h-5 flex-col overflow-hidden rounded-md border-l-4 px-2 py-0.5 text-left shadow-sm hover:brightness-95 ${shiftColorStyles[shift.color]}`}
         style={{
           left: `calc(${(column / columns) * 100}% + 0.25rem)`,
@@ -532,7 +559,7 @@ const ShiftsContent = () => {
       <Dialog
         open={editingShift !== null}
         onOpenChange={(open) => {
-          if (!open) setEditingShiftId(null);
+          if (!open && !isSavingShiftName) setEditingShiftId(null);
         }}
       >
         <DialogContent className="sm:max-w-lg">
@@ -547,55 +574,73 @@ const ShiftsContent = () => {
                 })} · ${formatTime(editingShift.startTime)} – ${formatTime(editingShift.endTime)}`}
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-3">
-            <p className="flex items-center gap-2 text-sm font-medium">
-              <RiUserLine className="size-4" />
-              Organizers · {editingShift?.assigneeIds.length ?? 0}
-            </p>
-            {members.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                No accepted superadmins are available to assign.
+          <form onSubmit={handleSaveShiftName} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="editing-shift-name">Shift name</Label>
+              <Input
+                id="editing-shift-name"
+                value={editingShiftName}
+                onChange={(event) => setEditingShiftName(event.target.value)}
+                maxLength={100}
+                required
+                disabled={!editingShift || isSavingShiftName}
+              />
+            </div>
+            <div className="space-y-3">
+              <p className="flex items-center gap-2 text-sm font-medium">
+                <RiUserLine className="size-4" />
+                Organizers · {editingShift?.assigneeIds.length ?? 0}
               </p>
-            ) : (
-              <div className="max-h-48 space-y-1 overflow-y-auto overscroll-contain sm:grid sm:grid-cols-2 sm:gap-2">
-                {members.map((member) => {
-                  const isAssigned = editingShift?.assigneeIds.includes(member._id) ?? false;
-                  return (
-                    <label
-                      key={member._id}
-                      className="flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm"
-                    >
-                      <Checkbox
-                        checked={isAssigned}
-                        disabled={!editingShift || updatingShiftId === editingShift._id}
-                        onCheckedChange={() => {
-                          if (editingShift) void toggleAssignee(editingShift, member._id);
-                        }}
-                        aria-label={`${isAssigned ? "Remove" : "Assign"} ${memberName(member)} ${isAssigned ? "from" : "to"} this shift`}
-                      />
-                      <span className="truncate">{memberName(member)}</span>
-                      {member.userId === planner.currentUserId && (
-                        <span className="ml-auto shrink-0 text-xs text-muted-foreground">You</span>
-                      )}
-                    </label>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="destructive"
-              onClick={() => {
-                if (editingShift) setShiftToDelete(editingShift);
-              }}
-              disabled={!editingShift}
-            >
-              <RiDeleteBinLine />
-              Remove shift
-            </Button>
-          </DialogFooter>
+              {members.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  No accepted superadmins are available to assign.
+                </p>
+              ) : (
+                <div className="max-h-48 space-y-1 overflow-y-auto overscroll-contain sm:grid sm:grid-cols-2 sm:gap-2">
+                  {members.map((member) => {
+                    const isAssigned = editingShift?.assigneeIds.includes(member._id) ?? false;
+                    return (
+                      <label
+                        key={member._id}
+                        className="flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm"
+                      >
+                        <Checkbox
+                          checked={isAssigned}
+                          disabled={!editingShift || updatingShiftId === editingShift._id}
+                          onCheckedChange={() => {
+                            if (editingShift) void toggleAssignee(editingShift, member._id);
+                          }}
+                          aria-label={`${isAssigned ? "Remove" : "Assign"} ${memberName(member)} ${isAssigned ? "from" : "to"} this shift`}
+                        />
+                        <span className="truncate">{memberName(member)}</span>
+                        {member.userId === planner.currentUserId && (
+                          <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+                            You
+                          </span>
+                        )}
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="destructive"
+                onClick={() => {
+                  if (editingShift) setShiftToDelete(editingShift);
+                }}
+                disabled={!editingShift || isSavingShiftName}
+              >
+                <RiDeleteBinLine />
+                Remove shift
+              </Button>
+              <Button type="submit" disabled={!editingShift || isSavingShiftName}>
+                {isSavingShiftName ? "Saving..." : "Save changes"}
+              </Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
 
