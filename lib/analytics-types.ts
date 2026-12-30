@@ -30,12 +30,14 @@ export type ParticipantDemographics = Record<
   ParticipantDemographicBreakdown[]
 >;
 
+export type ParticipantDemographicsByStatus = Record<ApplicationStatus, ParticipantDemographics>;
+
 export type AnalyticsData = {
   applications: {
     total: number;
     accepted: number;
     byRole: Record<AnalyticsRole, StatusCounts>;
-    participantDemographics: ParticipantDemographics;
+    participantDemographicsByStatus: ParticipantDemographicsByStatus;
   };
   checkins: {
     activeParticipants: number;

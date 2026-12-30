@@ -6,8 +6,10 @@ import { v } from "convex/values";
 import type {
   AnalyticsData,
   AnalyticsRole,
+  ApplicationStatus,
   ParticipantDemographicKey,
   ParticipantDemographics,
+  ParticipantDemographicsByStatus,
   StatusCounts,
 } from "../lib/analytics-types";
 
@@ -36,6 +38,24 @@ const emptyParticipantDemographics = (): ParticipantDemographics => ({
   major: [],
   age: [],
   grade: [],
+});
+
+const emptyDemographicCounts = (): Record<ParticipantDemographicKey, Map<string, number>> => ({
+  gender: new Map(),
+  dietrestriction: new Map(),
+  shirt: new Map(),
+  school: new Map(),
+  major: new Map(),
+  age: new Map(),
+  grade: new Map(),
+});
+
+const applicationStatuses: ApplicationStatus[] = ["PENDING", "ACCEPTANCE", "REJECTION"];
+
+const emptyParticipantDemographicsByStatus = (): ParticipantDemographicsByStatus => ({
+  PENDING: emptyParticipantDemographics(),
+  ACCEPTANCE: emptyParticipantDemographics(),
+  REJECTION: emptyParticipantDemographics(),
 });
 
 export const getAnalytics = query({
@@ -103,55 +123,57 @@ export const getAnalytics = query({
     }
 
     const participantUserIds = new Set(participants.map(({ userId }) => userId));
-    const activeParticipants = new Set(
+    const checkedInUsers = new Set(
       checkins
         .filter((checkin) => participantUserIds.has(checkin.userid))
         .map(({ userid }) => userid),
-    ).size;
+    );
+    const activeParticipants = checkedInUsers.size;
 
     const applicationTotals = {
       total: Object.values(byRole).reduce((total, counts) => total + counts.total, 0),
       accepted: byRole.participant.accepted,
     };
 
-    const demographicCounts: Record<ParticipantDemographicKey, Map<string, number>> = {
-      gender: new Map(),
-      dietrestriction: new Map(),
-      shirt: new Map(),
-      school: new Map(),
-      major: new Map(),
-      age: new Map(),
-      grade: new Map(),
+    const demographicCountsByStatus: Record<
+      ApplicationStatus,
+      Record<ParticipantDemographicKey, Map<string, number>>
+    > = {
+      PENDING: emptyDemographicCounts(),
+      ACCEPTANCE: emptyDemographicCounts(),
+      REJECTION: emptyDemographicCounts(),
     };
 
     for (const participant of participants) {
       for (const key of demographicKeys) {
         const value = participant[key].trim();
         if (value) {
-          const counts = demographicCounts[key];
+          const counts = demographicCountsByStatus[participant.status][key];
           counts.set(value, (counts.get(value) ?? 0) + 1);
         }
       }
     }
 
-    const participantDemographics = emptyParticipantDemographics();
-    for (const key of demographicKeys) {
-      const counts = demographicCounts[key];
-      const total = Array.from(counts.values()).reduce((sum, count) => sum + count, 0);
-      participantDemographics[key] = Array.from(counts.entries())
-        .map(([value, count]) => ({
-          value,
-          count,
-          percentage: total === 0 ? 0 : Number(((count / total) * 100).toFixed(1)),
-        }))
-        .sort((left, right) => right.count - left.count || left.value.localeCompare(right.value));
+    const participantDemographicsByStatus = emptyParticipantDemographicsByStatus();
+    for (const status of applicationStatuses) {
+      for (const key of demographicKeys) {
+        const counts = demographicCountsByStatus[status][key];
+        const total = Array.from(counts.values()).reduce((sum, count) => sum + count, 0);
+        participantDemographicsByStatus[status][key] = Array.from(counts.entries())
+          .map(([value, count]) => ({
+            value,
+            count,
+            percentage: total === 0 ? 0 : Number(((count / total) * 100).toFixed(1)),
+          }))
+          .sort((left, right) => right.count - left.count || left.value.localeCompare(right.value));
+      }
     }
 
     return {
       applications: {
         ...applicationTotals,
         byRole,
-        participantDemographics,
+        participantDemographicsByStatus,
       },
       checkins: {
         activeParticipants,
